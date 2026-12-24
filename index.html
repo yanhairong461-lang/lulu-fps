@@ -5,14 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <link rel="icon" href="data:," />
 <title>水豚噜噜 3D · 暖阳温泉大作战</title>
-<script type="importmap">
-{
-  "imports": {
-    "three": "./lib/three.module.js",
-    "three/addons/": "./lib/"
-  }
-}
-</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   html, body {
@@ -852,8 +844,8 @@
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as THREE from './lib/three.module.js';
+import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
 
 // ==================== DOM & Audio ====================
 const app = document.getElementById('app');
