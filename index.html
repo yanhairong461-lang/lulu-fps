@@ -356,6 +356,17 @@
     content: ""; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%);
     border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 9px solid #D9924C;
   }
+  #bootStatusBar {
+    position: fixed; top: max(6px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    z-index: 150; max-width: 92vw; padding: 4px 12px; border-radius: 999px;
+    background: rgba(255, 247, 230, 0.96); border: 2px solid #D9924C; color: #7A4414;
+    font-size: 11.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 3px 10px rgba(100, 50, 10, 0.18); pointer-events: none;
+  }
+  #bootStatusBar.err {
+    background: #FFF0F0; border-color: #D93829; color: #B81D13;
+    white-space: normal; border-radius: 12px; pointer-events: auto;
+  }
 
   /* Nintendo Switch Style Floating 3D Title Screen */
   #startOverlay {
@@ -807,6 +818,39 @@
   </div>
 </div>
 
+<div id="bootStatusBar">🍊 正在进入水豚温泉庭院…</div>
+<script>
+(function(){
+  var bar = document.getElementById('bootStatusBar');
+  var hasErr = false;
+  window.__luluShowErr = function(msg) {
+    hasErr = true;
+    if (!bar) return;
+    bar.className = 'err';
+    bar.style.display = 'block';
+    bar.textContent = '⚠️ ' + String(msg || '未知异常').slice(0, 180);
+  };
+  window.__luluBootDone = function() {
+    window.__luluBooted = true;
+    if (bar && !hasErr) bar.style.display = 'none';
+  };
+  window.addEventListener('error', function(e) {
+    var m = (e && e.message) ? e.message : '脚本加载失败';
+    if (e && e.filename && e.lineno) m += ' (' + e.lineno + ')';
+    window.__luluShowErr(m);
+  });
+  window.addEventListener('unhandledrejection', function(e) {
+    var r = e && e.reason;
+    window.__luluShowErr('Promise异常: ' + (r && r.message ? r.message : String(r)));
+  });
+  setTimeout(function() {
+    if (!window.__luluBooted && !hasErr && bar) {
+      bar.textContent = '⏳ 网络较慢，正在加载 3D 引擎（如久未进入请用系统浏览器打开）';
+    }
+  }, 6000);
+})();
+</script>
+
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -1107,30 +1151,48 @@ btnMute.addEventListener('click', (e) => {
 ['touchstart', 'touchend', 'pointerdown', 'click'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
 
 // ==================== Renderer, Scene & Cinematic Lighting ====================
-// Hard 60FPS cap across PC & Mobile (anti-ProMotion overheat), eco mode 40FPS, low-power WebGL
+// Hard 60FPS cap across PC & Mobile (anti-ProMotion overheat), eco mode 40FPS, WebGL progressive fallback
 let qualityMode = isTouchDevice ? 'std' : 'high';
 let frameMinInterval = 16.5;
-const renderer = new THREE.WebGLRenderer({ antialias: !isTouchDevice, powerPreference: 'low-power' });
+function createSafeRenderer() {
+  const optsList = [
+    { antialias: !isTouchDevice, powerPreference: 'low-power', precision: isTouchDevice ? 'mediump' : 'highp' },
+    { antialias: false, powerPreference: 'default', precision: 'mediump' },
+    { antialias: false }
+  ];
+  let lastErr = null;
+  for (const opts of optsList) {
+    try { return new THREE.WebGLRenderer(opts); } catch (e) { lastErr = e; }
+  }
+  window.__luluShowErr?.('设备不支持 WebGL 3D 渲染：' + (lastErr && lastErr.message ? lastErr.message : '初始化失败'));
+  throw lastErr || new Error('WebGL unavailable');
+}
+const renderer = createSafeRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.12;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.domElement.addEventListener?.('webglcontextlost', e => {
+  e.preventDefault?.();
+  window.__luluShowErr?.('WebGL 显存上下文丢失，请刷新页面重试');
+});
 function applyQuality() {
   const dpr = window.devicePixelRatio || 1;
+  const mobileCap = Math.min(dpr, 1.25);
   if (qualityMode === 'eco') {
     renderer.setPixelRatio(0.85);
     renderer.shadowMap.enabled = false;
     frameMinInterval = 24.5; // 40 FPS lock
     btnQuality.textContent = '省电';
   } else if (qualityMode === 'std') {
-    renderer.setPixelRatio(Math.min(dpr, isTouchDevice ? 1.0 : 1.15));
+    renderer.setPixelRatio(isTouchDevice ? Math.min(mobileCap, 1.0) : Math.min(dpr, 1.15));
     renderer.shadowMap.enabled = false;
     frameMinInterval = 16.5; // 60 FPS lock
     btnQuality.textContent = '流畅';
   } else {
-    renderer.setPixelRatio(Math.min(dpr, 1.5));
-    renderer.shadowMap.enabled = true;
+    renderer.setPixelRatio(isTouchDevice ? mobileCap : Math.min(dpr, 1.5));
+    renderer.shadowMap.enabled = !isTouchDevice;
     frameMinInterval = 16.5; // 60 FPS hard cap
     btnQuality.textContent = '精致';
   }
@@ -1175,11 +1237,14 @@ function bindTexMat(srcTex, mat) {
   if (!arr) { arr = []; texBindings.set(srcTex.uuid, arr); }
   arr.push(mat);
 }
-function loadHandPaintedTex(paths, repX, repY, onLoaded) {
-  let i = 0;
+function loadHandPaintedTex(paths, repX, repY, onLoaded, timeoutMs = 6000) {
+  let i = 0, settled = false;
+  const tid = setTimeout(() => { settled = true; }, timeoutMs);
   const next = () => {
-    if (i >= paths.length) return;
+    if (settled || i >= paths.length) { clearTimeout(tid); return; }
     texLoader.load(paths[i++], (tex) => {
+      if (settled) { tex.dispose?.(); return; }
+      settled = true; clearTimeout(tid);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.repeat.set(repX, repY);
@@ -2355,11 +2420,14 @@ function updateAnimRig(rig, state, dt) {
 }
 
 let _secondaryLoaded = false;
-function loadGlbFallback(paths, onLoad) {
-  let i = 0;
+function loadGlbFallback(paths, onLoad, timeoutMs = 6000) {
+  let i = 0, settled = false;
+  const tid = setTimeout(() => { settled = true; }, timeoutMs);
   const next = () => {
-    if (i >= paths.length) return;
+    if (settled || i >= paths.length) { clearTimeout(tid); return; }
     gltfLoader.load(paths[i++], (gltf) => {
+      if (settled) return;
+      settled = true; clearTimeout(tid);
       try { onLoad(gltf); } catch {}
     }, undefined, next);
   };
@@ -2368,45 +2436,37 @@ function loadGlbFallback(paths, onLoad) {
 function loadSecondaryModels() {
   if (_secondaryLoaded) return;
   _secondaryLoaded = true;
-  loadGlbFallback(['./models/modelsclock.glb', './models/clock.glb'], (gltf) => {
+  loadGlbFallback(['./models/modelsclock.glb'], (gltf) => {
     modelTemplates.clock = normalizeModel(gltf.scene, 0.95, false, false);
     hotSwapEnemy(t => t === 'alarm' || t === 'charger' || t === 'elite', modelTemplates.clock, 1, false);
     hotSwapEnemy(t => t === 'boss5', modelTemplates.clock, 2.6 / 0.95, true);
-  });
-  loadGlbFallback(['./models/modelslumei_boss.glb', './models/lumei_boss.glb'], (gltf) => {
+  }, 6000);
+  loadGlbFallback(['./models/modelslumei_boss.glb'], (gltf) => {
     modelClips.lumei = gltf.animations || null;
     modelTemplates.boss6 = normalizeModel(gltf.scene, 3.4, false, true);
     modelTemplates.lumeiPlayable = modelTemplates.boss6.clone();
     modelTemplates.lumeiPlayable.scale.multiplyScalar(1.1 / 3.4);
     hotSwapEnemy(t => t === 'boss6', modelTemplates.boss6, 1, true);
     if (typeof refreshCoopModels === 'function') refreshCoopModels();
-  });
-  // Optional 4 new monsters & scooter GLBs (silently fall back to procedural cartoon meshes if absent)
-  loadGlbFallback(['./models/coffee.glb'], (gltf) => { modelTemplates.coffee = normalizeModel(gltf.scene, 0.85, false, false); });
-  loadGlbFallback(['./models/files.glb'], (gltf) => { modelTemplates.files = normalizeModel(gltf.scene, 0.95, false, false); });
-  loadGlbFallback(['./models/marshmallow.glb'], (gltf) => { modelTemplates.marshmallow = normalizeModel(gltf.scene, 0.85, false, false); });
-  loadGlbFallback(['./models/briefcase.glb'], (gltf) => { modelTemplates.briefcase = normalizeModel(gltf.scene, 1.05, false, false); });
-  loadGlbFallback(['./models/scooter.glb'], (gltf) => { modelTemplates.scooter = normalizeModel(gltf.scene, 0.9, false, false); });
-
-  // Defer 31.8MB cloud GLB slightly so title & Lobby stay ultra-snappy
+  }, 6000);
   setTimeout(() => {
-    loadGlbFallback(['./models/modelscloud.glb', './models/cloud.glb'], (gltf) => {
+    loadGlbFallback(['./models/modelscloud.glb'], (gltf) => {
       modelTemplates.cloud = normalizeModel(gltf.scene, 1.2, true, false);
       hotSwapEnemy(t => t === 'cloud', modelTemplates.cloud, 1, false);
-    });
-  }, 450);
+    }, 6000);
+  }, 350);
 }
 
-// Tier 1 Priority Load: lulu.glb enters title screen immediately, then triggers background parallel loads
-gltfLoader.load('./models/lulu.glb', (gltf) => {
+// Non-blocking background GLB hot-swap (procedural cartoon Lulu is immediately playable on frame 1; 6s timeout fallback)
+loadGlbFallback(['./models/lulu.glb'], (gltf) => {
   modelClips.lulu = gltf.animations || null;
   playerRoot.remove(luluModel);
   luluModel = normalizeModel(gltf.scene, 1.1, false, true);
   playerRoot.add(luluModel);
   playerRig = createAnimRig(luluModel, modelClips.lulu);
   loadSecondaryModels();
-}, undefined, () => { reportModelError('./models/lulu.glb'); loadSecondaryModels(); });
-setTimeout(loadSecondaryModels, 1200);
+}, 6000);
+setTimeout(loadSecondaryModels, 900);
 
 // ==================== PeerJS Co-op (1P 噜噜 + 2P 噜妹) ====================
 const coopPanel = document.getElementById('coopPanel');
@@ -5612,6 +5672,7 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 updateHeartsUI();
+window.__luluBootDone?.();
 startLoop();
 </script>
 </body>
