@@ -16,7 +16,7 @@
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none;
   }
   #app { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; touch-action: none; user-select: none; -webkit-user-select: none; }
 
   /* Portrait Guard for Mobile/WeChat */
   #portraitGuard {
@@ -167,17 +167,17 @@
 
   /* Bottom-Center 9-Slot Cream-Caramel Weapon Tray (Ultra-Compact <= 40vw, Zero Overlap) */
   #weaponBar {
-    position: fixed; bottom: max(6px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    height: 31px; padding: 2px 4px; border-radius: 11px;
+    position: fixed; bottom: calc(env(safe-area-inset-bottom) + 6px); left: 50%; transform: translateX(-50%);
+    height: 27px; padding: 2px 4px; border-radius: 10px;
     background: #FFF7E6; border: 2px solid #D9924C;
     box-shadow: 0 2.5px 0 #C47A34, 0 4px 10px rgba(130,70,20,0.2);
     display: flex; align-items: center; gap: 2px; z-index: 22; pointer-events: auto;
-    width: auto; max-width: 38vw; overflow: hidden;
+    width: auto; max-width: 35vw; overflow: hidden;
     scrollbar-width: none; -ms-overflow-style: none;
   }
   #weaponBar::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .wep-slot {
-    width: clamp(21px, 3.0vw, 26px); height: clamp(21px, 3.0vw, 26px); border-radius: 7px; background: #FFF0CE; flex: 0 1 auto;
+    width: clamp(19px, 2.6vw, 22px); height: clamp(19px, 2.6vw, 22px); border-radius: 6px; background: #FFF0CE; flex: 0 1 auto;
     border: 1.5px solid #E5B678; display: flex; align-items: center; justify-content: center;
     cursor: pointer; position: relative; transition: transform 0.14s, border-color 0.14s; overflow: hidden;
   }
@@ -193,7 +193,7 @@
     transform: translateY(-2px) scale(1.05); box-shadow: 0 3px 0 #D96B14, 0 5px 10px rgba(232,111,36,0.34);
   }
   .wep-num {
-    position: absolute; top: 0px; left: 1px; font-size: 7px; font-weight: 900; color: #8C4E18;
+    position: absolute; top: 0px; left: 1px; font-size: 6.5px; font-weight: 900; color: #8C4E18;
     background: rgba(255,247,230,0.88); padding: 0 2px; border-radius: 3px; line-height: 1.1; z-index: 2;
   }
 
@@ -308,6 +308,19 @@
     border-color: #FFFDF7;
     box-shadow: 0 4px 0 #D44873, 0 6px 14px rgba(160,45,85,0.24);
   }
+  #btnCamPreset {
+    background: linear-gradient(180deg, #FFE6A8, #FFB85C);
+    border-color: #D9822B; font-size: 15px; line-height: 1;
+    box-shadow: 0 4px 0 #C46F1E, 0 6px 14px rgba(160,90,20,0.22);
+  }
+  #camToast {
+    position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 48px); right: max(12px, env(safe-area-inset-right));
+    padding: 5px 12px; border-radius: 999px; background: #FFF7E6; border: 2px solid #D9924C;
+    box-shadow: 0 3px 0 #C47A34, 0 5px 12px rgba(130,70,20,0.22);
+    color: #7A4414; font-size: 12px; font-weight: 900; pointer-events: none; z-index: 30;
+    opacity: 0; transform: translateY(-4px); transition: opacity 0.18s, transform 0.18s;
+  }
+  #camToast.show { opacity: 1; transform: translateY(0); }
   .broth-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
   .broth-card {
     padding: 9px 10px; border-radius: 14px; border: 2px solid #E5B976; background: #FFF2D6;
@@ -599,6 +612,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFE047" stroke="#B86B0A" stroke-width="2"/><circle cx="12" cy="12" r="6.3" fill="#FFC41F" stroke="#FFF2A6" stroke-width="1.5"/></svg>
       <span id="coinText">250</span>
     </div>
+    <button class="icon-btn" id="btnCamPreset" title="切换视角 (标准战姿 / 近景萌拍 / 正脸特写)">📷</button>
     <button class="icon-btn" id="btnQuality" title="画质切换 (清晰1.5x / 省电1.0x)">清晰</button>
     <button class="icon-btn" id="btnEmote" title="G 跳舞 / 温泉躺平">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="#FFFDF7"/><circle cx="17" cy="16" r="2.6" fill="#FFFDF7"/></svg>
@@ -612,6 +626,8 @@
     </button>
   </div>
 </div>
+
+<div id="camToast"></div>
 
 <div id="crosshair">
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6.5" stroke="rgba(255,255,255,0.9)" stroke-width="1.6"/><circle cx="10" cy="10" r="2" fill="#FFB04A"/></svg>
@@ -901,6 +917,8 @@ const feverBarWrap = document.getElementById('feverBarWrap');
 const feverFill = document.getElementById('feverFill');
 const missionHud = document.getElementById('missionHud');
 const btnEmote = document.getElementById('btnEmote');
+const btnCamPreset = document.getElementById('btnCamPreset');
+const camToast = document.getElementById('camToast');
 const btnScooter = document.getElementById('btnScooter');
 const tabWep = document.getElementById('tabWep');
 const tabSup = document.getElementById('tabSup');
@@ -2818,10 +2836,48 @@ scene.add(aimLockRing);
 let lastAimTarget = null;
 const SPAWN = { x: -1.6, y: 0, z: 4.8, yaw: Math.PI };
 const PITCH_MIN = -0.45; // rad
-const PITCH_MAX =  0.60; // rad
+const PITCH_MAX =  0.85; // rad
+const CAM_PRESETS = [
+  { name: '标准战姿', icon: '📷', dist: 4.2, side: 0.45, targetY: 1.45, pitch: -0.14, selfie: false },
+  { name: '近景萌拍', icon: '🔍', dist: 2.7, side: 0.32, targetY: 0.92, pitch: -0.08, selfie: false },
+  { name: '正脸特写', icon: '😊', dist: 2.3, side: 0.0,  targetY: 0.78, pitch: -0.06, selfie: true }
+];
+let camPreset = 0;
+let camTargetDist = CAM_PRESETS[0].dist, camCurDist = CAM_PRESETS[0].dist;
+let camTargetSide = CAM_PRESETS[0].side, camCurSide = CAM_PRESETS[0].side;
+let camTargetYOff = CAM_PRESETS[0].targetY, camCurYOff = CAM_PRESETS[0].targetY;
+let selfieAutoYaw = false;
+let camToastTimer = null;
 let camYaw = SPAWN.yaw;
 let camPitch = -0.14; // slight downward natural shoulder sightline
-let camSpringDist = 4.5;
+let camSpringDist = CAM_PRESETS[0].dist;
+function showCamToast(msg) {
+  if (!camToast) return;
+  camToast.textContent = msg;
+  camToast.classList.add('show');
+  if (camToastTimer) clearTimeout(camToastTimer);
+  camToastTimer = setTimeout(() => camToast.classList.remove('show'), 1400);
+}
+function setCamPreset(idx, silent = false) {
+  camPreset = idx;
+  const p = CAM_PRESETS[idx];
+  camTargetDist = p.dist;
+  camTargetSide = p.side;
+  camTargetYOff = p.targetY;
+  camPitch = clampPitch(p.pitch);
+  if (p.selfie) {
+    selfieAutoYaw = true;
+    leisureCamTimer = 0;
+  } else {
+    selfieAutoYaw = false;
+  }
+  if (btnCamPreset) btnCamPreset.textContent = p.icon;
+  if (!silent) showCamToast(`${p.icon} ${p.name}`);
+}
+if (btnCamPreset) btnCamPreset.addEventListener('click', e => {
+  e.stopPropagation();
+  setCamPreset((camPreset + 1) % CAM_PRESETS.length);
+});
 let combatAimTimer = 0; // >0: TPS combat aim aligned to camYaw; <=0: free casual facing
 let leisureCamTimer = 0, leisureCamYaw = 0, wasInLobbyPool = false;
 let isPointerLocked = false;
@@ -2865,7 +2921,15 @@ function updateTPSCamera(dt, shX = 0, shY = 0) {
     camera.lookAt(_curLook);
     return;
   }
-  if (leisureCamTimer > 0 && combatAimTimer <= 0) {
+  // Smoothly interpolate camera preset distance / side / targetY (~0.25s)
+  const pRate = 1 - Math.exp(-12 * dt);
+  camCurDist += (camTargetDist - camCurDist) * pRate;
+  camCurSide += (camTargetSide - camCurSide) * pRate;
+  camCurYOff += (camTargetYOff - camCurYOff) * pRate;
+
+  if (selfieAutoYaw && camPreset === 2 && combatAimTimer <= 0) {
+    camYaw += shortestAngleDiff(player.yaw + Math.PI + 0.436, camYaw) * (1 - Math.exp(-10 * dt));
+  } else if (leisureCamTimer > 0 && combatAimTimer <= 0 && camPreset !== 2) {
     leisureCamTimer = Math.max(0, leisureCamTimer - dt);
     const lRate = 1 - Math.exp(-3.8 * dt);
     camYaw += shortestAngleDiff(leisureCamYaw, camYaw) * lRate;
@@ -2876,26 +2940,26 @@ function updateTPSCamera(dt, shX = 0, shY = 0) {
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
   const rx = -fz, rz = fx; // Three.js right = forward × up
 
-  const backDist = isIndoor ? 4.3 : 5.3;
-  const baseHeight = isIndoor ? 1.26 : 1.35;
-  const sideOffset = 0.62;
+  const backDist = camCurDist;
+  const targetY = player.visualY + camCurYOff;
+  const sideOffset = camCurSide;
 
-  // Right-shoulder pivot anchor
+  // Right-shoulder pivot anchor (elevated targetY keeps Lulu cleanly above bottom weapon bar)
   const pivX = player.x + rx * sideOffset;
-  const pivY = player.visualY + baseHeight;
+  const pivY = targetY;
   const pivZ = player.z + rz * sideOffset;
 
   // 3D look direction from camYaw & camPitch
   const dirX = fx * cp, dirY = sp, dirZ = fz * cp;
 
-  // Spring raycast anti-clipping behind right shoulder
-  const hitList = isIndoor ? lobbyColliders : camBlockers;
+  // Lightweight static AABB anti-clipping (cameraColliders only, zero Raycaster / zero GC)
+  const cameraColliders = isIndoor ? lobbyColliders : camBlockers;
   let hitD = backDist + 0.25;
-  for (const b of hitList) {
+  for (const b of cameraColliders) {
     hitD = Math.min(hitD, raycastAABB(pivX, pivY - 0.3, pivZ, -dirX, -dirY, -dirZ, b, hitD));
   }
   const desiredDist = Math.max(0.95, Math.min(backDist, hitD - 0.22));
-  const rate = desiredDist < camSpringDist ? 26 : 10;
+  const rate = desiredDist < camSpringDist ? 26 : 14;
   camSpringDist += (desiredDist - camSpringDist) * (1 - Math.exp(-rate * dt));
 
   let cx = pivX - dirX * camSpringDist;
@@ -2905,9 +2969,8 @@ function updateTPSCamera(dt, shX = 0, shY = 0) {
     cx = Math.max(-8.5, Math.min(8.5, cx));
     cz = Math.max(-7.5, Math.min(7.5, cz));
   }
-  _desiredCamPos.set(cx, cy, cz);
-  camera.position.lerp(_desiredCamPos, 1 - Math.exp(-22 * dt));
-  if (camShake > 0.01) { camera.position.x += shX; camera.position.y += shY; }
+  // 1:1 instant camera rotation (zero sluggish lerp lag on yaw/pitch)
+  camera.position.set(cx + (camShake > 0.01 ? shX : 0), cy + (camShake > 0.01 ? shY : 0), cz);
 
   // Always aim 15m straight ahead of the camera along the crosshair ray
   _curLook.set(camera.position.x + dirX * 15, camera.position.y + dirY * 15, camera.position.z + dirZ * 15);
@@ -2917,16 +2980,17 @@ function updateTPSCamera(dt, shX = 0, shY = 0) {
 function snapTPSCamera() {
   const isIndoor = sceneMode === 'LOBBY';
   camYaw = player.yaw;
-  camPitch = clampPitch(isIndoor ? -0.15 : -0.14);
-  const backDist = isIndoor ? 4.3 : 5.3;
-  const baseHeight = isIndoor ? 1.26 : 1.35;
-  camSpringDist = backDist;
+  camPitch = clampPitch(isIndoor ? -0.15 : CAM_PRESETS[camPreset].pitch);
+  camCurDist = camTargetDist;
+  camCurSide = camTargetSide;
+  camCurYOff = camTargetYOff;
+  camSpringDist = camCurDist;
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
   const rx = -fz, rz = fx;
-  const pivX = player.x + rx * 0.62;
-  const pivY = player.visualY + baseHeight;
-  const pivZ = player.z + rz * 0.62;
+  const pivX = player.x + rx * camCurSide;
+  const pivY = player.visualY + camCurYOff;
+  const pivZ = player.z + rz * camCurSide;
   const dirX = fx * cp, dirY = sp, dirZ = fz * cp;
   let cx = pivX - dirX * camSpringDist;
   let cy = Math.max(player.visualY + 0.55, pivY - dirY * camSpringDist);
@@ -2967,18 +3031,22 @@ function getTouchAssistTarget(maxRange = 20) {
   return bestT;
 }
 
-// Apply touch look drag with gentle 20m crosshair magnetic slowdown on enemies
+// Apply touch look drag: 1:1 instant response, velocity curve (max 1.45x), light 20m enemy assist
 function applyTouchLookDelta(dx, dy) {
   cancelLeisureCam();
-  let sens = 0.0046;
+  selfieAutoYaw = false;
+  let sx = 0.0068, sy = 0.0048;
+  const spd = Math.hypot(dx, dy);
+  const accel = 1 + Math.min(0.45, Math.max(0, (spd - 6) * 0.025));
+  sx *= accel; sy *= accel;
   const at = getTouchAssistTarget(20);
   if (at) {
-    sens *= 0.58; // slight magnetic friction when sweeping past an enemy
+    sx *= 0.72; sy *= 0.72;
     const targetYaw = Math.atan2(at.x - player.x, at.z - player.z);
     camYaw += Math.max(-0.025, Math.min(0.025, shortestAngleDiff(targetYaw, camYaw) * 0.14));
   }
-  camYaw -= dx * sens;
-  camPitch = clampPitch(camPitch - dy * (sens * 0.85));
+  camYaw -= dx * sx;
+  camPitch = clampPitch(camPitch - dy * sy);
 }
 
 // Exact Camera-Center Raycast -> impact point so bullets from Lulu's muzzle converge on crosshair!
@@ -4358,6 +4426,14 @@ let joyPointerId = null, joyVec = { x: 0, y: 0 }, joyCenter = { x: 0, y: 0 };
 let lookPointerId = null, lookLast = { x: 0, y: 0 };
 let shootPointerId = null, shootLast = { x: 0, y: 0 };
 let jumpPointerId = null;
+const canvasTouches = new Map();
+let pinchPrevDist = 0;
+function getPinchDist() {
+  if (canvasTouches.size < 2) return 0;
+  const it = canvasTouches.values();
+  const a = it.next().value, b = it.next().value;
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
 
 function enableTouch() { document.body.classList.add('touch-ui'); }
 function resetJoy() {
@@ -4376,16 +4452,29 @@ function resetAllInputs() {
   resetJoy();
   resetMouseLook();
   lookPointerId = null;
+  canvasTouches.clear(); pinchPrevDist = 0;
   shootPointerId = null; shootHeld = false; btnShoot.classList.remove('active');
   jumpPointerId = null; btnJump.classList.remove('active');
 }
 
-// Mode A (Pointer Lock) + Mode B (Unlocked Right-Drag or Left-Drag > 4px) + Touch Canvas Look (pointerId)
+// Mode A (Pointer Lock) + Mode B (Unlocked Right-Drag or Left-Drag > 4px) + Touch Canvas Look (pointerId) + Pinch Zoom
+renderer.domElement.addEventListener('wheel', e => {
+  if (isModalBlocking()) return;
+  e.preventDefault();
+  camTargetDist = Math.max(2.4, Math.min(6.2, camTargetDist + Math.sign(e.deltaY) * 0.35));
+}, { passive: false });
+
 renderer.domElement.addEventListener('pointerdown', e => {
   if (isModalBlocking()) return;
   unlockAudio();
   if (e.pointerType === 'touch') {
     enableTouch();
+    canvasTouches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (canvasTouches.size === 2) {
+      e.preventDefault();
+      pinchPrevDist = getPinchDist();
+      return;
+    }
     if (lookPointerId === null && e.clientX >= window.innerWidth * 0.40) {
       e.preventDefault();
       lookPointerId = e.pointerId;
@@ -4410,6 +4499,18 @@ renderer.domElement.addEventListener('pointerdown', e => {
 window.addEventListener('pointermove', e => {
   if (isModalBlocking()) return;
   if (e.pointerType === 'touch') {
+    const ct = canvasTouches.get(e.pointerId);
+    if (ct) { ct.x = e.clientX; ct.y = e.clientY; }
+    if (canvasTouches.size >= 2) {
+      e.preventDefault();
+      const d = getPinchDist();
+      if (pinchPrevDist > 0) {
+        camTargetDist = Math.max(2.4, Math.min(6.2, camTargetDist - (d - pinchPrevDist) * 0.012));
+      }
+      pinchPrevDist = d;
+      if (e.pointerId === lookPointerId) { lookLast.x = e.clientX; lookLast.y = e.clientY; }
+      return;
+    }
     if (e.pointerId === lookPointerId) {
       e.preventDefault();
       applyTouchLookDelta(e.clientX - lookLast.x, e.clientY - lookLast.y);
@@ -4525,6 +4626,10 @@ function onGlobalPointerEnd(e) {
   if (e.pointerId === joyPointerId) resetJoy();
   if (e.pointerId === shootPointerId) { shootPointerId = null; shootHeld = false; btnShoot.classList.remove('active'); }
   if (e.pointerId === lookPointerId) lookPointerId = null;
+  if (e.pointerType === 'touch') {
+    canvasTouches.delete(e.pointerId);
+    if (canvasTouches.size < 2) pinchPrevDist = 0;
+  }
   if (e.pointerType !== 'touch') {
     if (e.pointerId === mouseLook.pointerId || mouseLook.active) resetMouseLook();
     if (e.button === 0 || (typeof e.buttons === 'number' && (e.buttons & 1) === 0)) shootHeld = false;
@@ -4538,6 +4643,7 @@ function onZeroTouchSafety(e) {
   if (e.touches && e.touches.length === 0) {
     resetJoy();
     lookPointerId = null;
+    canvasTouches.clear(); pinchPrevDist = 0;
     if (shootPointerId !== null) { shootPointerId = null; shootHeld = false; btnShoot.classList.remove('active'); }
   }
 }
@@ -4649,6 +4755,7 @@ function tryShoot() {
   shootCd = (w.cd * getWepCdMul(curWeapon)) / (fireRateMult * brothSpd);
   player.water = Math.max(8, player.water - w.cost);
   player.recoil = 1.0; player.shootTurn = 0.36; combatAimTimer = 1.2; cancelLeisureCam();
+  if (camPreset === 2) { setCamPreset(0, true); camYaw = player.yaw; }
   player.pitchVel -= 5.8; player.squashVel += 2.8;
 
   // Standard TPS/FPS Muzzle-Crosshair Convergence (raycast from screen center -> fire from muzzle to hit point)
