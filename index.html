@@ -165,34 +165,36 @@
     font-size: 10px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(90,35,10,0.85); z-index: 2;
   }
 
-  /* Bottom-Center 9-Slot Cream-Caramel Weapon Tray (Compact Scroll-Free for Landscape) */
+  /* Bottom-Center 9-Slot Cream-Caramel Weapon Tray (Ultra-Compact <= 40vw, Zero Overlap) */
   #weaponBar {
     position: fixed; bottom: max(8px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
-    height: 46px; padding: 3px 6px; border-radius: 16px;
-    background: #FFF7E6; border: 2.5px solid #D9924C;
-    box-shadow: 0 4px 0 #C47A34, 0 6px 14px rgba(130,70,20,0.22);
-    display: flex; align-items: center; gap: 4px; z-index: 22; pointer-events: auto; max-width: 56vw; overflow-x: auto;
+    height: 38px; padding: 3px 5px; border-radius: 13px;
+    background: #FFF7E6; border: 2px solid #D9924C;
+    box-shadow: 0 3px 0 #C47A34, 0 5px 12px rgba(130,70,20,0.2);
+    display: flex; align-items: center; gap: 2px; z-index: 22; pointer-events: auto;
+    width: auto; max-width: 40vw; overflow: hidden;
     scrollbar-width: none; -ms-overflow-style: none;
   }
   #weaponBar::-webkit-scrollbar { display: none; width: 0; height: 0; }
   .wep-slot {
-    width: 36px; height: 36px; border-radius: 10px; background: #FFF0CE; flex-shrink: 0;
-    border: 2px solid #E5B678; display: flex; align-items: center; justify-content: center;
+    width: clamp(23px, 3.3vw, 31px); height: clamp(23px, 3.3vw, 31px); border-radius: 8px; background: #FFF0CE; flex: 0 1 auto;
+    border: 1.5px solid #E5B678; display: flex; align-items: center; justify-content: center;
     cursor: pointer; position: relative; transition: transform 0.14s, border-color 0.14s; overflow: hidden;
   }
   .wep-slot:active { transform: scale(0.92) translateY(2px); }
-  .wep-thumb-img { width: 100%; height: 100%; object-fit: contain; padding: 2px; border-radius: 10px; display: block; pointer-events: none; }
+  .wep-svg { width: 78%; height: 78%; }
+  .wep-thumb-img { width: 100%; height: 100%; object-fit: contain; padding: 1px; border-radius: 7px; display: block; pointer-events: none; }
   .wep-slot.locked { opacity: 0.48; pointer-events: none; }
   .wep-slot.locked .wep-svg, .wep-slot.locked .wep-thumb-img { opacity: 0.28; }
-  .wep-lock { position: absolute; width: 13px; height: 13px; display: none; }
+  .wep-lock { position: absolute; width: 11px; height: 11px; display: none; }
   .wep-slot.locked .wep-lock { display: block; }
   .wep-slot.active {
-    border: 2.5px solid #FF7E1A; background: linear-gradient(180deg, #FFFDF5, #FFE09E);
-    transform: translateY(-5px) scale(1.05); box-shadow: 0 4px 0 #D96B14, 0 6px 12px rgba(232,111,36,0.34);
+    border: 2px solid #FF7E1A; background: linear-gradient(180deg, #FFFDF5, #FFE09E);
+    transform: translateY(-3px) scale(1.06); box-shadow: 0 3px 0 #D96B14, 0 5px 10px rgba(232,111,36,0.34);
   }
   .wep-num {
-    position: absolute; top: 1px; left: 3px; font-size: 9px; font-weight: 900; color: #8C4E18;
-    background: rgba(255,247,230,0.88); padding: 0 3px; border-radius: 4px; line-height: 1.2; z-index: 2;
+    position: absolute; top: 0px; left: 1px; font-size: 7.5px; font-weight: 900; color: #8C4E18;
+    background: rgba(255,247,230,0.88); padding: 0 2px; border-radius: 3px; line-height: 1.1; z-index: 2;
   }
 
   .dmg-float {
@@ -250,14 +252,14 @@
   .boss-tick { position: absolute; top: 0; bottom: 0; width: 1.5px; background: rgba(120,65,20,0.35); pointer-events: none; }
   #bossWarn { font-size: 11.5px; font-weight: 900; color: #FFE866; text-shadow: 0 1px 4px rgba(150,20,10,0.95); min-height: 15px; }
 
-  /* Bottom-Right Unified Layout (PC & Mobile): Jump FIXED RIGHT of Attack Button, Zero Overlap */
+  /* Bottom-Right Unified Layout (PC & Mobile): Clean Non-Overlapping Fan */
   #skillBar {
-    position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom));
-    width: 262px; height: 196px; z-index: 21; pointer-events: none;
+    position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: max(8px, env(safe-area-inset-bottom));
+    width: 214px; height: 168px; z-index: 21; pointer-events: none;
   }
   .fan-btn {
-    position: absolute; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
-    border: 2.5px solid #FFFDF7;
+    position: absolute; width: 40px; height: 40px; border-radius: 50%; overflow: hidden;
+    border: 2px solid #FFFDF7;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     color: #fff; font-size: 9px; font-weight: 900; pointer-events: auto; cursor: pointer; touch-action: none;
     transition: transform 0.08s;
@@ -267,46 +269,54 @@
   .skill-cd {
     position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
     display: none; align-items: center; justify-content: center;
-    font-size: 13px; font-weight: 900; color: #FFFDF7; text-shadow: 0 1px 3px rgba(0,0,0,0.85); z-index: 3;
+    font-size: 12px; font-weight: 900; color: #FFFDF7; text-shadow: 0 1px 3px rgba(0,0,0,0.85); z-index: 3;
   }
   #btnShoot {
-    position: absolute; right: 68px; bottom: 14px; width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
+    position: absolute; right: 56px; bottom: 8px; width: 64px; height: 64px; border-radius: 50%; overflow: hidden;
     background: radial-gradient(circle at 36% 28%, #FFD269, #FF8B24 62%, #E85C0C);
-    border: 3.5px solid #FFFDF7;
-    box-shadow: 0 5px 0 #C24A08, 0 8px 18px rgba(215,85,15,0.42); display: flex;
+    border: 3px solid #FFFDF7;
+    box-shadow: 0 4px 0 #C24A08, 0 7px 15px rgba(215,85,15,0.42); display: flex;
     flex-direction: column; align-items: center; justify-content: center;
     color: #fff; font-size: 9.5px; font-weight: 900; pointer-events: auto; cursor: pointer; touch-action: none; transition: transform 0.08s;
   }
   #btnShoot:active, #btnShoot.active { transform: scale(0.92) translateY(2px); }
-  /* Jump FIXED RIGHT of Attack Button */
-  #btnJump { right: 4px; bottom: 24px; width: 52px; height: 52px; background: linear-gradient(180deg, #9EE8FF, #3DA9F0); box-shadow: 0 4px 0 #237CB8, 0 6px 12px rgba(35,125,185,0.3); }
-  #btnDash { right: 158px; bottom: 20px; background: linear-gradient(180deg, #9BF5D0, #32C995); box-shadow: 0 4px 0 #1E966C, 0 6px 12px rgba(30,150,108,0.3); }
-  #btnSkillQ { right: 148px; bottom: 80px; background: linear-gradient(180deg, #FFC488, #FF802B); box-shadow: 0 4px 0 #C95812, 0 6px 12px rgba(200,88,18,0.3); }
-  #btnSkillE { right: 100px; bottom: 112px; background: linear-gradient(180deg, #8CF0F5, #28B5C8); box-shadow: 0 4px 0 #188494, 0 6px 12px rgba(24,132,148,0.3); }
-  #btnSkillF { right: 42px; bottom: 104px; background: linear-gradient(180deg, #FFF075, #FFA818); box-shadow: 0 4px 0 #C77A08, 0 6px 12px rgba(195,120,8,0.3); }
-  #btnScooter { right: 206px; bottom: 72px; display: none; background: linear-gradient(145deg, #98F5DC, #DE9EFF); box-shadow: 0 4px 0 #9A64C4, 0 6px 12px rgba(130,80,180,0.3); }
+  /* Jump FIXED RIGHT of Attack Button, evenly spaced non-overlapping fan */
+  #btnJump { right: 2px; bottom: 16px; width: 46px; height: 46px; background: linear-gradient(180deg, #9EE8FF, #3DA9F0); box-shadow: 0 3px 0 #237CB8, 0 5px 10px rgba(35,125,185,0.3); }
+  #btnDash { right: 128px; bottom: 16px; background: linear-gradient(180deg, #9BF5D0, #32C995); box-shadow: 0 3px 0 #1E966C, 0 5px 10px rgba(30,150,108,0.3); }
+  #btnSkillQ { right: 122px; bottom: 66px; background: linear-gradient(180deg, #FFC488, #FF802B); box-shadow: 0 3px 0 #C95812, 0 5px 10px rgba(200,88,18,0.3); }
+  #btnSkillE { right: 76px; bottom: 88px; background: linear-gradient(180deg, #8CF0F5, #28B5C8); box-shadow: 0 3px 0 #188494, 0 5px 10px rgba(24,132,148,0.3); }
+  #btnSkillF { right: 24px; bottom: 78px; background: linear-gradient(180deg, #FFF075, #FFA818); box-shadow: 0 3px 0 #C77A08, 0 5px 10px rgba(195,120,8,0.3); }
+  #btnScooter { right: 170px; bottom: 56px; display: none; background: linear-gradient(145deg, #98F5DC, #DE9EFF); box-shadow: 0 3px 0 #9A64C4, 0 5px 10px rgba(130,80,180,0.3); }
   #btnScooter.show { display: flex; }
 
-  /* Bottom-Left Creamy 3D Joystick + Independent Pink Emote Jelly Button 18px Above */
+  /* Bottom-Left Creamy 3D Joystick (clean left sightline, music emote moved to top-right) */
   #touchControls { position: fixed; inset: 0; pointer-events: none; z-index: 18; display: none; }
   body.touch-ui #touchControls { display: block; }
-  #joyZone { position: absolute; left: max(18px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); width: 146px; height: 146px; pointer-events: auto; touch-action: none; }
+  #joyZone { position: absolute; left: max(14px, env(safe-area-inset-left)); bottom: max(14px, env(safe-area-inset-bottom)); width: 132px; height: 132px; pointer-events: auto; touch-action: none; }
   .joy-ring {
-    position: absolute; left: 11px; top: 11px; width: 124px; height: 124px; border-radius: 50%;
+    position: absolute; left: 8px; top: 8px; width: 116px; height: 116px; border-radius: 50%;
     background: rgba(255, 247, 230, 0.45); border: 2.5px solid rgba(255, 255, 255, 0.92);
     box-shadow: 0 4px 12px rgba(130, 75, 20, 0.16); display: flex; align-items: center; justify-content: center;
   }
   .joy-knob {
-    position: absolute; left: 46px; top: 46px; width: 54px; height: 54px; border-radius: 50%;
+    position: absolute; left: 41px; top: 41px; width: 50px; height: 50px; border-radius: 50%;
     background: radial-gradient(circle at 35% 28%, #FFFFFF, #FFF3DB 68%, #F2D6A2);
     border: 2.5px solid #D9924C; box-shadow: 0 4px 0 #C47A34, 0 5px 12px rgba(120,70,20,0.24);
   }
   #btnEmote {
-    position: fixed; left: calc(max(18px, env(safe-area-inset-left)) + 50px);
-    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 164px); z-index: 22;
     background: linear-gradient(180deg, #FFB5CC, #FF6E99);
-    box-shadow: 0 4px 0 #D44873, 0 6px 14px rgba(160,45,85,0.26);
+    border-color: #FFFDF7;
+    box-shadow: 0 4px 0 #D44873, 0 6px 14px rgba(160,45,85,0.24);
   }
+  .broth-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .broth-card {
+    padding: 9px 10px; border-radius: 14px; border: 2px solid #E5B976; background: #FFF2D6;
+    cursor: pointer; text-align: center; color: #6B4423; font-size: 12px; font-weight: 900;
+    box-shadow: 0 3px 0 #C99754; transition: transform 0.08s;
+  }
+  .broth-card small { display: block; font-size: 10.5px; color: #8C6030; margin-top: 2px; font-weight: 700; }
+  .broth-card.active { background: linear-gradient(180deg, #8CF0DF, #4EC4B4); border-color: #1F786D; color: #0F3B36; box-shadow: 0 3px 0 #1F786D; }
+  .broth-card:active { transform: scale(0.95) translateY(2px); }
 
   .modal-overlay {
     position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center;
@@ -461,23 +471,23 @@
     color: #7A4B20; font-size: 12px; font-weight: 900; z-index: 21; display: none; pointer-events: none;
   }
   #missionHud.show { display: block; }
-  /* Top-Center Plump Orange Jelly Stage Badge (Flex child inside #hud, zero overlap) */
+  /* Top-Center Horizontal Orange Jelly Stage Pill (single crisp line, never squeezed) */
   #actHudWrap {
-    display: flex; align-items: center; gap: 6px; pointer-events: auto; z-index: 22; flex-shrink: 0;
+    display: flex; align-items: center; gap: 5px; pointer-events: auto; z-index: 22; flex-shrink: 0;
   }
-  .orange-badge-wrap { position: relative; width: clamp(44px, 6.2vw, 52px); height: clamp(44px, 6.2vw, 52px); flex-shrink: 0; }
-  .orange-badge-leaf { position: absolute; top: -8px; left: 14px; width: 20px; height: 14px; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 2px rgba(80,45,10,0.25)); }
+  .orange-badge-wrap { position: relative; height: clamp(28px, 4.4vw, 34px); flex-shrink: 0; display: flex; align-items: center; }
+  .orange-badge-leaf { position: absolute; top: -8px; left: 6px; width: 17px; height: 12px; pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 2px rgba(80,45,10,0.25)); }
   #actBadge {
-    width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden;
-    background: radial-gradient(circle at 34% 26%, #FFCA5C, #FF7E1A 64%, #E3580B);
-    border: 2.5px solid #FFF7E6; box-shadow: 0 4px 0 #BF4A08, 0 6px 14px rgba(150,60,10,0.28);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #FFFDF7; font-size: clamp(9.5px, 1.4vw, 11px); font-weight: 900; line-height: 1.15; text-align: center; white-space: pre-line;
+    height: 100%; padding: 0 12px; border-radius: 999px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #FFCA5C, #FF7E1A 68%, #E3580B);
+    border: 2px solid #FFF7E6; box-shadow: 0 3px 0 #BF4A08, 0 5px 12px rgba(150,60,10,0.25);
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #FFFDF7; font-size: clamp(11px, 1.5vw, 12.5px); font-weight: 900; line-height: 1; text-align: center; white-space: nowrap;
     text-shadow: 0 1px 2px rgba(130,45,5,0.9);
   }
   #actBadge::before {
-    content: ""; position: absolute; top: 3px; left: 9px; right: 9px; height: 14px; border-radius: 999px;
-    background: linear-gradient(180deg, rgba(255,255,255,0.65), rgba(255,255,255,0)); pointer-events: none;
+    content: ""; position: absolute; top: 2px; left: 8px; right: 8px; height: 38%; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0)); pointer-events: none;
   }
   #btnSkipAct {
     padding: 5px 10px; border-radius: 999px; background: #FFF7E6; border: 2px solid #D9924C;
@@ -577,8 +587,7 @@
         <path d="M13 16 C12 8, 18 2, 26 4 C24 11, 18 15, 13 16 Z" fill="#52C43A" stroke="#286E1A" stroke-width="2" stroke-linejoin="round"/>
         <path d="M13 16 C11 12, 8 10, 6 12" stroke="#5A3614" stroke-width="2.2" stroke-linecap="round"/>
       </svg>
-      <div id="actBadge">第1幕
-0/6</div>
+      <div id="actBadge">第1幕 0/6</div>
     </div>
     <button id="btnNextAct">立即下一幕 ▶</button>
     <button id="btnSkipAct">跳下幕 ▶</button>
@@ -590,7 +599,10 @@
       <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FFE047" stroke="#B86B0A" stroke-width="2"/><circle cx="12" cy="12" r="6.3" fill="#FFC41F" stroke="#FFF2A6" stroke-width="1.5"/></svg>
       <span id="coinText">250</span>
     </div>
-    <button class="icon-btn" id="btnQuality" title="帧率/画质省电切换">流畅</button>
+    <button class="icon-btn" id="btnQuality" title="画质切换 (清晰1.5x / 省电1.0x)">清晰</button>
+    <button class="icon-btn" id="btnEmote" title="G 跳舞 / 温泉躺平">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="#FFFDF7"/><circle cx="17" cy="16" r="2.6" fill="#FFFDF7"/></svg>
+    </button>
     <button class="icon-btn" id="btnMute" title="音效开关">
       <svg id="muteIconOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7A4414" stroke-width="2.3" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFBE55"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       <svg id="muteIconOff" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9402C" stroke-width="2.3" stroke-linecap="round" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
@@ -688,8 +700,15 @@
     </div>
     <div class="joy-knob" id="joyKnob"></div>
   </div>
-  <div class="fan-btn" id="btnEmote" title="G 跳舞 / 温泉躺平">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 18V6l10-2v12" stroke="#FFFDF7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="18" r="2.6" fill="#FFFDF7"/><circle cx="17" cy="16" r="2.6" fill="#FFFDF7"/></svg>
+</div>
+
+<div class="modal-overlay hidden" id="brothOverlay">
+  <div class="cover-card" style="max-width:340px;padding:14px 16px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <span style="font-size:15px;font-weight:900;color:#E06319;">♨️ 选择温泉汤底 Buff</span>
+      <button class="shop-close-btn" id="btnCloseBroth" style="width:26px;height:26px;font-size:13px;">✕</button>
+    </div>
+    <div class="broth-grid" id="brothGrid"></div>
   </div>
 </div>
 
@@ -935,6 +954,9 @@ const wardCosGrid = document.getElementById('wardCosGrid');
 const boardOverlay = document.getElementById('boardOverlay');
 const btnCloseBoard = document.getElementById('btnCloseBoard');
 const boardBody = document.getElementById('boardBody');
+const brothOverlay = document.getElementById('brothOverlay');
+const btnCloseBroth = document.getElementById('btnCloseBroth');
+const brothGrid = document.getElementById('brothGrid');
 const victoryTitle = document.getElementById('victoryTitle');
 const victorySub = document.getElementById('victorySub');
 const btnGoSecret = document.getElementById('btnGoSecret');
@@ -1144,12 +1166,12 @@ btnMute.addEventListener('click', (e) => {
 
 // ==================== Renderer, Scene & Cinematic Lighting ====================
 // Hard 60FPS cap across PC & Mobile (anti-ProMotion overheat), eco mode 40FPS, WebGL progressive fallback
-let qualityMode = isTouchDevice ? 'std' : 'high';
+let qualityMode = 'high'; // default crisp! 'high' (<=1.5x) | 'eco' (1.0x)
 let frameMinInterval = 16.5;
 function createSafeRenderer() {
   const optsList = [
-    { antialias: !isTouchDevice, powerPreference: 'low-power', precision: isTouchDevice ? 'mediump' : 'highp' },
-    { antialias: false, powerPreference: 'default', precision: 'mediump' },
+    { antialias: true, powerPreference: 'default', precision: isTouchDevice ? 'mediump' : 'highp' },
+    { antialias: true, powerPreference: 'low-power', precision: 'mediump' },
     { antialias: false }
   ];
   let lastErr = null;
@@ -1162,7 +1184,7 @@ function createSafeRenderer() {
 const renderer = createSafeRenderer();
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.domElement.addEventListener?.('webglcontextlost', e => {
@@ -1171,29 +1193,23 @@ renderer.domElement.addEventListener?.('webglcontextlost', e => {
 });
 function applyQuality() {
   const dpr = window.devicePixelRatio || 1;
-  const mobileCap = Math.min(dpr, 1.25);
   if (qualityMode === 'eco') {
-    renderer.setPixelRatio(0.85);
+    renderer.setPixelRatio(1.0); // NEVER below 1.0 (zero mosaic pixelation!)
     renderer.shadowMap.enabled = false;
-    frameMinInterval = 24.5; // 40 FPS lock
+    frameMinInterval = 24.5; // 40 FPS eco lock
     btnQuality.textContent = '省电';
-  } else if (qualityMode === 'std') {
-    renderer.setPixelRatio(isTouchDevice ? Math.min(mobileCap, 1.0) : Math.min(dpr, 1.15));
-    renderer.shadowMap.enabled = false;
-    frameMinInterval = 16.5; // 60 FPS lock
-    btnQuality.textContent = '流畅';
   } else {
-    renderer.setPixelRatio(isTouchDevice ? mobileCap : Math.min(dpr, 1.5));
+    renderer.setPixelRatio(Math.min(dpr, 1.5)); // Crisp 1.5x cap on mobile & PC
     renderer.shadowMap.enabled = !isTouchDevice;
-    frameMinInterval = 16.5; // 60 FPS hard cap
-    btnQuality.textContent = '精致';
+    frameMinInterval = 16.5; // 60 FPS lock
+    btnQuality.textContent = '清晰';
   }
   renderer.shadowMap.needsUpdate = true;
 }
 applyQuality();
 btnQuality.addEventListener('click', e => {
   e.stopPropagation();
-  qualityMode = qualityMode === 'std' ? 'eco' : (qualityMode === 'eco' ? 'high' : 'std');
+  qualityMode = qualityMode === 'high' ? 'eco' : 'high';
   applyQuality();
 });
 app.appendChild(renderer.domElement);
@@ -1584,8 +1600,15 @@ const matGrass = new THREE.MeshLambertMaterial({ map: texGrassFb });
 bindTexMat(texGrassFb, matGrass);
 const matDeck = new THREE.MeshLambertMaterial({ map: texDeck });
 bindTexMat(texDeck, matDeck);
-const texLobbyFloorFb = makeCanvasTex(128, (ctx, s) => {
+const texLobbyFloorFb = makeCanvasTex(256, (ctx, s) => {
   ctx.fillStyle = '#C9965B'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 8; i++) {
+    const y = (i / 8) * s;
+    ctx.fillStyle = i % 2 ? '#C28D52' : '#D19F64';
+    ctx.fillRect(0, y, s, s / 8 - 2);
+    ctx.fillStyle = '#8F5E2D';
+    ctx.fillRect(0, y + s / 8 - 2, s, 2);
+  }
 }, 4, 4);
 const matLobbyFloor = new THREE.MeshLambertMaterial({ map: texLobbyFloorFb });
 bindTexMat(texLobbyFloorFb, matLobbyFloor);
@@ -2032,69 +2055,119 @@ const rayMat = new THREE.MeshBasicMaterial({ color: 0xFFF2C2, transparent: true,
 });
 flushStaticBatches(outdoorGroup);
 
-// ==================== Independent Indoor Hot-Spring Home Lobby (18m × 16m) ====================
+// ==================== Independent Indoor Hot-Spring Home Lobby (18m × 16m Japanese Ryokan) ====================
 _buildGroup = lobbyGroup;
 _buildColliders = lobbyColliders;
 _buildCircles = lobbyCircles;
-const matLobbyWall = new THREE.MeshLambertMaterial({ color: 0xE8D2B0 });
-const matLobbyBeam = new THREE.MeshLambertMaterial({ color: 0x8A5A32 });
+const matLobbyWall = new THREE.MeshLambertMaterial({ color: 0xF5E7CE });
+const matLobbyWainscot = new THREE.MeshLambertMaterial({ map: texLobbyFloorFb, color: 0xE6C296 });
+bindTexMat(texLobbyFloorFb, matLobbyWainscot);
+const matLobbyBeam = new THREE.MeshLambertMaterial({ color: 0x7A4B26 });
+const matTatami = new THREE.MeshLambertMaterial({ color: 0xC6C47E, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const matTatamiRim = new THREE.MeshLambertMaterial({ color: 0x5C6B3B, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+const matWashiGlow = new THREE.MeshBasicMaterial({ color: 0xFFE9A8 });
+const matNorenBlue = new THREE.MeshLambertMaterial({ color: 0x2B4C7E, side: THREE.DoubleSide });
 // Wooden floor 18m x 16m (X[-9,9], Z[-8,8], hand-painted wood 4x4)
 addMesh(new THREE.BoxGeometry(18.6, 0.4, 16.6), matLobbyFloor, 0, -0.2, 0, 0, 0, 0, false, true);
-// Cozy corner timber pillars
-[[-8.6, -7.6], [8.6, -7.6], [-8.6, 7.6], [8.6, 7.6]].forEach(([px, pz]) => {
-  addMesh(new THREE.CylinderGeometry(0.24, 0.26, 4.6, 12), matLobbyBeam, px, 2.3, pz, 0, 0, 0, false, true);
-  addCircleCollider(px, pz, 0.34, 0, 4.6, true);
+// Flanking warm Tatami mats with woven borders (raised +0.03m, polygonOffset zero Z-fighting)
+[[-5.2, 2.2, 3.6, 5.2], [5.2, 2.2, 3.6, 5.2]].forEach(([tx, tz, tw, td]) => {
+  addMesh(new THREE.BoxGeometry(tw + 0.16, 0.03, td + 0.16), matTatamiRim, tx, 0.015, tz, 0, 0, 0, false, true);
+  addMesh(new THREE.BoxGeometry(tw, 0.04, td), matTatami, tx, 0.028, tz, 0, 0, 0, false, true);
 });
-// Outer walls (leave doorway on South wall Z=8, X[-1.8, 1.8])
+// Cozy cedar pillars (4 corners + bay posts)
+[[-8.6, -7.6], [8.6, -7.6], [-8.6, 7.6], [8.6, 7.6], [-4.2, -7.9], [4.2, -7.9], [-8.95, -3.8], [-8.95, 3.8], [8.95, -3.8], [8.95, 3.8]].forEach(([px, pz]) => {
+  addMesh(new THREE.CylinderGeometry(0.20, 0.22, 4.6, 12), matLobbyBeam, px, 2.3, pz, 0, 0, 0, false, true);
+  if (Math.abs(px) > 8.0 && Math.abs(pz) > 7.0) addCircleCollider(px, pz, 0.34, 0, 4.6, true);
+});
+// Outer plaster walls + lower wood wainscoting (leave doorway on South wall Z=8, X[-1.8, 1.8])
 addMesh(new THREE.BoxGeometry(18.4, 4.6, 0.4), matLobbyWall, 0, 2.3, -8.2);
+addMesh(new THREE.BoxGeometry(18.2, 1.15, 0.12), matLobbyWainscot, 0, 0.58, -7.94);
 addBoxCollider(-9.2, 9.2, 0, 5, -8.4, -7.9, false);
 addMesh(new THREE.BoxGeometry(0.4, 4.6, 16.4), matLobbyWall, -9.2, 2.3, 0);
+addMesh(new THREE.BoxGeometry(0.12, 1.15, 16.2), matLobbyWainscot, -8.94, 0.58, 0);
 addBoxCollider(-9.4, -8.9, 0, 5, -8.4, 8.4, false);
 addMesh(new THREE.BoxGeometry(0.4, 4.6, 16.4), matLobbyWall, 9.2, 2.3, 0);
+addMesh(new THREE.BoxGeometry(0.12, 1.15, 16.2), matLobbyWainscot, 8.94, 0.58, 0);
 addBoxCollider(8.9, 9.4, 0, 5, -8.4, 8.4, false);
 addMesh(new THREE.BoxGeometry(7.2, 0.42, 0.4), matLobbyBeam, -5.4, 0.21, 8.2);
 addMesh(new THREE.BoxGeometry(7.2, 0.42, 0.4), matLobbyBeam,  5.4, 0.21, 8.2);
 addBoxCollider(-9.2, -1.85, 0, 5, 7.9, 8.4, false);
 addBoxCollider( 1.85, 9.2, 0, 5, 7.9, 8.4, false);
-// Decorative beams & warm ceiling lanterns
-for (let lx = -6; lx <= 6; lx += 4) addMesh(new THREE.BoxGeometry(0.32, 0.3, 16.4), matLobbyBeam, lx, 4.4, 0);
-[[-5.2, -5.2], [5.2, -5.2], [-5.2, 4.6], [5.2, 4.6]].forEach(([px, pz]) => {
-  addMesh(new THREE.SphereGeometry(0.28, 12, 10), matLanternGlow, px, 3.65, pz);
+// Horizontal timber transom rails + ceiling beams + slatted wood rafters
+addMesh(new THREE.BoxGeometry(18.4, 0.22, 0.22), matLobbyBeam, 0, 3.65, -7.92);
+[-8.92, 8.92].forEach(wx => addMesh(new THREE.BoxGeometry(0.22, 0.22, 16.4), matLobbyBeam, wx, 3.65, 0));
+for (let lx = -6; lx <= 6; lx += 4) addMesh(new THREE.BoxGeometry(0.32, 0.28, 16.4), matLobbyBeam, lx, 4.42, 0);
+for (let rz = -6; rz <= 6; rz += 3) addMesh(new THREE.BoxGeometry(18.2, 0.16, 0.20), matLobbyBeam, 0, 4.55, rz);
+// North, East & West warm glowing Shoji paper grid windows
+addMesh(new THREE.BoxGeometry(7.4, 2.35, 0.12), matShoji, 0, 2.35, -7.92);
+[-1.85, 0, 1.85].forEach(sx => addMesh(new THREE.BoxGeometry(0.08, 2.35, 0.16), matLobbyBeam, sx, 2.35, -7.88));
+[-1.6, 2.4, 3.1].forEach(sy => addMesh(new THREE.BoxGeometry(7.4, 0.08, 0.16), matLobbyBeam, 0, sy, -7.88));
+[-8.88, 8.88].forEach(wx => {
+  [-4.6, 4.6].forEach(wz => {
+    addMesh(new THREE.BoxGeometry(0.10, 2.1, 3.6), matShoji, wx, 2.3, wz);
+    addMesh(new THREE.BoxGeometry(0.15, 0.09, 3.7), matLobbyBeam, wx, 3.35, wz);
+    addMesh(new THREE.BoxGeometry(0.15, 0.09, 3.7), matLobbyBeam, wx, 1.25, wz);
+    addMesh(new THREE.BoxGeometry(0.15, 2.1, 0.08), matLobbyBeam, wx, 2.3, wz);
+  });
 });
-// Shoji rear window panel
-addMesh(new THREE.BoxGeometry(6.8, 2.4, 0.12), matShoji, 0, 2.2, -7.95);
+// 6 Hanging warm washi paper lanterns with dark caps & cords
+[[-4.8, -5.2], [0, -5.2], [4.8, -5.2], [-4.8, 3.6], [0, 3.6], [4.8, 3.6]].forEach(([px, pz]) => {
+  addMesh(new THREE.CylinderGeometry(0.025, 0.025, 0.9, 6), matLobbyBeam, px, 4.1, pz);
+  addMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.44, 12), matWashiGlow, px, 3.55, pz);
+  addMesh(new THREE.CylinderGeometry(0.16, 0.20, 0.07, 10), matCrimsonDark, px, 3.79, pz);
+  addMesh(new THREE.CylinderGeometry(0.20, 0.16, 0.07, 10), matCrimsonDark, px, 3.31, pz);
+});
 
-// 1) Central 4-Broth Buff Hot-Spring Pool (0, 0, -1.6) with natural irregular pebbles
-const lobbyPoolBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.24, 4.0), new THREE.MeshLambertMaterial({ color: 0x7A6D5E }));
-lobbyPoolBase.position.set(0, 0.12, -1.6); lobbyGroup.add(lobbyPoolBase);
-addBoxCollider(-2.9, 2.9, 0, 0.28, -3.7, 0.5, false);
-for (let i = 0; i < 24; i++) {
-  const a = (i / 24) * Math.PI * 2;
-  const px = Math.cos(a) * (2.78 + ((i * 17) % 5) * 0.04);
-  const pz = -1.6 + Math.sin(a) * (1.98 + ((i * 23) % 5) * 0.04);
-  const pr = 0.28 + ((i * 13) % 5) * 0.03;
-  const pm = addMesh(new THREE.SphereGeometry(pr, 10, 8), pebbleMats[i % pebbleMats.length], px, 0.18 + (i % 3) * 0.03, pz, 0, a, 0);
-  pm.scale.set(1.25, 0.55 + (i % 2) * 0.12, 0.95);
+// 1) North-Center Rounded Sunken Hot-Spring Pool (0, 0, -2.0) + Pebble Rim + Bamboo Spout + Floating Oranges
+const lobbyPoolBase = new THREE.Mesh(new THREE.BoxGeometry(5.8, 0.24, 4.2), new THREE.MeshLambertMaterial({ color: 0x7A6D5E }));
+lobbyPoolBase.position.set(0, 0.12, -2.0); lobbyGroup.add(lobbyPoolBase);
+addBoxCollider(-2.95, 2.95, 0, 0.28, -4.15, 0.15, false);
+for (let i = 0; i < 28; i++) {
+  const a = (i / 28) * Math.PI * 2;
+  const px = Math.cos(a) * (2.82 + ((i * 17) % 5) * 0.045);
+  const pz = -2.0 + Math.sin(a) * (2.02 + ((i * 23) % 5) * 0.045);
+  const pr = 0.29 + ((i * 13) % 5) * 0.032;
+  const pm = addMesh(new THREE.SphereGeometry(pr, 10, 8), pebbleMats[i % pebbleMats.length], px, 0.20 + (i % 3) * 0.03, pz, 0, a, 0);
+  pm.scale.set(1.26, 0.56 + (i % 2) * 0.14, 0.96);
 }
 const lobbyPoolMat = new THREE.MeshStandardMaterial({ color: 0xFFB85C, transparent: true, opacity: 0.86, roughness: 0.15, metalness: 0.1, emissive: 0x332010, emissiveIntensity: 0.18, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-const lobbyPoolMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 3.4).rotateX(-Math.PI / 2), lobbyPoolMat);
-lobbyPoolMesh.position.set(0, 0.34, -1.6);
+const lobbyPoolMesh = new THREE.Mesh(new THREE.PlaneGeometry(5.1, 3.5).rotateX(-Math.PI / 2), lobbyPoolMat);
+lobbyPoolMesh.position.set(0, 0.34, -2.0);
 lobbyGroup.add(lobbyPoolMesh);
+// Green bamboo water spout & pouring stream
+addMesh(new THREE.CylinderGeometry(0.11, 0.12, 1.05, 10), matGreenBam, 0, 0.52, -4.28);
+addMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.95, 10), matGreenBam, 0, 0.72, -3.95, 1.25, 0, 0);
+addMesh(new THREE.CylinderGeometry(0.045, 0.06, 0.42, 8), new THREE.MeshBasicMaterial({ color: 0xCFF8FF, transparent: true, opacity: 0.78 }), 0, 0.46, -3.55, 0.18, 0, 0);
+// 4 Cute bobbing mini-oranges floating in the bath
+const lobbyBathOranges = [[-1.1, -2.4], [0.9, -1.7], [0.2, -2.9], [-0.4, -1.3]].map(([ox, oz]) => {
+  const og = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), new THREE.MeshLambertMaterial({ color: 0xFF881E }));
+  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), leafMats[0]);
+  leaf.scale.set(1.4, 0.35, 0.8); leaf.position.set(0.06, 0.14, 0);
+  og.add(body, leaf); og.position.set(ox, 0.35, oz); lobbyGroup.add(og);
+  return { g: og, x: ox, z: oz };
+});
 
-// 2) West Auto-Opening Wardrobe (35° eased double doors at (-6.8, 0, -2.0))
-addMesh(new THREE.BoxGeometry(1.1, 2.5, 2.4), matLobbyBeam, -7.35, 1.25, -2.0);
+// 2) West 35° Auto-Opening Slatted Wooden Wardrobe (-6.8, 0, -2.0)
+addMesh(new THREE.BoxGeometry(1.1, 2.55, 2.45), matLobbyBeam, -7.35, 1.27, -2.0);
 addBoxCollider(-8.0, -6.5, 0, 2.6, -3.3, -0.7, false);
-const wardrobeDoorL = new THREE.Group(); wardrobeDoorL.position.set(-6.78, 1.25, -3.12);
-const wdLM = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 1.12), new THREE.MeshLambertMaterial({ color: 0xDFB076 }));
-wdLM.position.set(0, 0, 0.56); wardrobeDoorL.add(wdLM); lobbyGroup.add(wardrobeDoorL);
-const wardrobeDoorR = new THREE.Group(); wardrobeDoorR.position.set(-6.78, 1.25, -0.88);
-const wdRM = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.25, 1.12), new THREE.MeshLambertMaterial({ color: 0xDFB076 }));
-wdRM.position.set(0, 0, -0.56); wardrobeDoorR.add(wdRM); lobbyGroup.add(wardrobeDoorR);
+const wardrobeDoorL = new THREE.Group(); wardrobeDoorL.position.set(-6.78, 1.25, -3.14);
+const wdLM = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.28, 1.12), new THREE.MeshLambertMaterial({ color: 0xE2B57B }));
+wdLM.position.set(0, 0, 0.56); wardrobeDoorL.add(wdLM);
+const wdLh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), matGoldOrn);
+wdLh.position.set(0.07, 0, 0.98); wardrobeDoorL.add(wdLh); lobbyGroup.add(wardrobeDoorL);
+const wardrobeDoorR = new THREE.Group(); wardrobeDoorR.position.set(-6.78, 1.25, -0.86);
+const wdRM = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.28, 1.12), new THREE.MeshLambertMaterial({ color: 0xE2B57B }));
+wdRM.position.set(0, 0, -0.56); wardrobeDoorR.add(wdRM);
+const wdRh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), matGoldOrn);
+wdRh.position.set(0.07, 0, -0.98); wardrobeDoorR.add(wdRh); lobbyGroup.add(wardrobeDoorR);
 
-// 3) East Rotating Weapon Display Pedestal (6.2, 0, -2.0) & NE Hidden Quest Notice Board (5.4, 0, -5.8)
-addMesh(new THREE.CylinderGeometry(0.95, 1.1, 0.85, 16), matStoneLam, 6.2, 0.42, -2.0);
-addBoxCollider(5.2, 7.2, 0, 0.9, -3.0, -1.0, false);
-const pedestalWepGroup = new THREE.Group(); pedestalWepGroup.position.set(6.2, 1.45, -2.0); lobbyGroup.add(pedestalWepGroup);
+// 3) East 3-Tier Rotating Weapon Display Pedestal (6.2, 0, -2.0) & NE Hidden Quest Notice Board (5.4, 0, -6.6)
+addMesh(new THREE.CylinderGeometry(1.2, 1.32, 0.28, 18), matLobbyBeam, 6.2, 0.14, -2.0);
+addMesh(new THREE.CylinderGeometry(0.95, 1.08, 0.34, 18), matStoneLam, 6.2, 0.45, -2.0);
+addMesh(new THREE.CylinderGeometry(0.72, 0.80, 0.34, 18), matGoldOrn, 6.2, 0.79, -2.0);
+addBoxCollider(5.0, 7.4, 0, 1.0, -3.2, -0.8, false);
+const pedestalWepGroup = new THREE.Group(); pedestalWepGroup.position.set(6.2, 1.48, -2.0); lobbyGroup.add(pedestalWepGroup);
 addMesh(new THREE.BoxGeometry(2.2, 1.6, 0.16), matLobbyBeam, 5.4, 1.55, -6.6, 0, -0.35, 0);
 addBoxCollider(4.4, 6.4, 0, 2.4, -7.0, -6.0, false);
 addMesh(new THREE.BoxGeometry(1.9, 1.25, 0.06), new THREE.MeshLambertMaterial({ color: 0xFFF5DE }), 5.4, 1.55, -6.5, 0, -0.35, 0);
@@ -2108,13 +2181,17 @@ const secretPortalMesh = new THREE.Mesh(
 );
 secretPortalMesh.position.set(0, 0.05, -6.2); secretPortalMesh.visible = false; lobbyGroup.add(secretPortalMesh);
 
-// 4) South Double Wooden Exit Doors (0, 0, 7.9) — cutaway low frame so camera is never blocked
+// 4) South Double Wooden Exit Doors + Deep Indigo Noren Curtain (高挂深蓝暖帘)
 const southDoorL = new THREE.Group(); southDoorL.position.set(-1.82, 0.72, 7.95);
 const sdLM = new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.44, 0.18), new THREE.MeshLambertMaterial({ color: 0xB87A3E }));
 sdLM.position.set(0.89, 0, 0); southDoorL.add(sdLM); lobbyGroup.add(southDoorL);
 const southDoorR = new THREE.Group(); southDoorR.position.set(1.82, 0.72, 7.95);
 const sdRM = new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.44, 0.18), new THREE.MeshLambertMaterial({ color: 0xB87A3E }));
 sdRM.position.set(-0.89, 0, 0); southDoorR.add(sdRM); lobbyGroup.add(southDoorR);
+addMesh(new THREE.BoxGeometry(4.2, 0.20, 0.24), matLobbyBeam, 0, 3.65, 7.95);
+[-1.2, -0.4, 0.4, 1.2].forEach(nx => {
+  addMesh(new THREE.BoxGeometry(0.70, 0.72, 0.04), matNorenBlue, nx, 3.22, 7.86);
+});
 const exitGlow = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.65, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xFFE047, side: THREE.DoubleSide, transparent: true, opacity: 0.72 }));
 exitGlow.position.set(0, 0.04, 6.2); lobbyGroup.add(exitGlow);
 flushStaticBatches(lobbyGroup);
@@ -2717,7 +2794,7 @@ let sceneMode = 'OUTDOOR'; // 'LOBBY' | 'OUTDOOR' | 'SECRET'
 let lobbyMood = 0; // 0=day, 1=dusk, 2=night
 let lobbyBuff = 0; // 0=citrus(+atkSpd), 1=sakura(crit), 2=matcha(+maxHp), 3=mint(+spd & start shield)
 let ngCycle = 1, maxClearedAct = 0;
-let wardrobeOpen = false, boardOpen = false;
+let wardrobeOpen = false, boardOpen = false, brothOpen = false;
 let curMount = 0;
 const ownedMounts = [true, false, false, false];
 const MOUNTS = [
@@ -2767,7 +2844,7 @@ function shortestAngleDiff(target, current) {
   return d;
 }
 function isModalBlocking() {
-  return !pwdUnlocked || !gameStarted || gameState !== 'playing' || shopPaused || mathPaused || wardrobeOpen || boardOpen || !victoryOverlay.classList.contains('hidden');
+  return !pwdUnlocked || !gameStarted || gameState !== 'playing' || shopPaused || mathPaused || wardrobeOpen || boardOpen || brothOpen || !victoryOverlay.classList.contains('hidden');
 }
 function exitPointerLockSafe() {
   try { if (document.pointerLockElement === renderer.domElement) document.exitPointerLock?.(); } catch {}
@@ -3353,6 +3430,7 @@ function openVictorySettlement() {
 }
 
 function enterLobby() {
+  closeBrothModal();
   fadeTransition(() => {
     clearPendingTimers();
     clearBossOutro();
@@ -3366,13 +3444,15 @@ function enterLobby() {
     actPhase = 'PLAYING'; currentAct = 0; story.act = 0; story.cleared = false;
     setSceneMode('LOBBY');
     rebuildWorldColliders();
-    player.x = 0; player.z = 2.4; player.y = 0; player.visualY = 0; player.yaw = 3.14;
+    player.x = -1.9; player.z = 1.65; player.y = 0; player.visualY = 0; player.yaw = 2.65;
     player.hp = getMaxHp(); updateHeartsUI();
-    actBadge.textContent = `温泉\n大厅`;
+    actBadge.textContent = `温泉大厅`;
     snapTPSCamera();
+    camYaw = 2.85; camPitch = -0.14;
   });
 }
 function enterOutdoorAct1() {
+  closeBrothModal();
   fadeTransition(() => {
     clearBossOutro();
     setSceneMode('OUTDOOR');
@@ -3385,6 +3465,7 @@ function enterOutdoorAct1() {
   });
 }
 function enterSecretRealm() {
+  closeBrothModal();
   fadeTransition(() => {
     clearBossOutro();
     setSceneMode('SECRET');
@@ -3781,6 +3862,7 @@ window.__wepFallback = function(img, idx, isCard) {
 let wardPreviewMesh = null;
 function openWardrobe() {
   exitPointerLockSafe();
+  closeBrothModal();
   wardrobeOpen = true; boardOverlay.classList.add('hidden');
   wardrobeOverlay.classList.remove('hidden');
   renderWardrobe();
@@ -3830,6 +3912,7 @@ function renderWardrobe() {
 }
 function openBoard() {
   exitPointerLockSafe();
+  closeBrothModal();
   boardOpen = true; wardrobeOverlay.classList.add('hidden');
   boardOverlay.classList.remove('hidden');
   const unlCnt = unlockedWeapons.filter(Boolean).length;
@@ -3848,6 +3931,42 @@ function openBoard() {
   document.getElementById('btnBoardSecret')?.addEventListener('click', () => { boardOpen = false; boardOverlay.classList.add('hidden'); enterSecretRealm(); });
   document.getElementById('btnBoardStart')?.addEventListener('click', () => { boardOpen = false; boardOverlay.classList.add('hidden'); enterOutdoorAct1(); });
 }
+function openBrothModal() {
+  exitPointerLockSafe();
+  resetAllInputs();
+  wardrobeOpen = false; boardOpen = false;
+  wardrobeOverlay.classList.add('hidden');
+  boardOverlay.classList.add('hidden');
+  brothOpen = true;
+  if (brothGrid) {
+    brothGrid.innerHTML = '';
+    BROTHS.forEach((b, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'broth-card' + (lobbyBuff === i ? ' active' : '');
+      const hex = '#' + b.col.toString(16).padStart(6, '0');
+      btn.innerHTML = `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${hex};margin-right:4px;vertical-align:middle;"></span><b>${b.name}</b><br/><small>${b.desc}</small>`;
+      btn.onclick = e => {
+        e.stopPropagation();
+        lobbyBuff = i;
+        if (lobbyPoolMat) lobbyPoolMat.color.setHex(b.col);
+        player.hp = getMaxHp();
+        updateHeartsUI();
+        sfx.heal();
+        saveProgress();
+        triggerLeisureFrontCam(2.0);
+        closeBrothModal();
+      };
+      brothGrid.appendChild(btn);
+    });
+  }
+  if (brothOverlay) brothOverlay.classList.remove('hidden');
+}
+function closeBrothModal() {
+  brothOpen = false;
+  if (brothOverlay) brothOverlay.classList.add('hidden');
+}
+if (btnCloseBroth) btnCloseBroth.addEventListener('click', closeBrothModal);
 btnCloseWardrobe.addEventListener('click', closeWardrobe);
 btnCloseBoard.addEventListener('click', () => { boardOpen = false; boardOverlay.classList.add('hidden'); });
 
@@ -4039,7 +4158,7 @@ function startAct(act, fromSync = false) {
     shootCd = 0; shootPointerId = null; shootHeld = false;
     btnShoot.classList.remove('active');
     shopOverlay.classList.add('hidden'); mathOverlay.classList.add('hidden');
-    actBadge.textContent = `第${act}幕\n0/6`;
+    actBadge.textContent = `第${act}幕 0/6`;
     btnNextAct.classList.remove('show');
     clearPendingTimers();
     if (activeChest) { scene.remove(activeChest.mesh); activeChest = null; chestPrompt.classList.remove('show'); }
@@ -4559,7 +4678,7 @@ function tryShoot() {
 }
 
 function isInPool(x, z) {
-  if (sceneMode === 'LOBBY') return x > -2.6 && x < 2.6 && z > -3.4 && z < 0.2;
+  if (sceneMode === 'LOBBY') return x > -2.7 && x < 2.7 && z > -3.9 && z < -0.1;
   if (sceneMode === 'SECRET') return Math.hypot(x, z) < 3.8;
   return x > -2.8 && x < 5.2 && z > -4.2 && z < 2.6;
 }
@@ -4665,6 +4784,10 @@ function animate(now) {
   // Indoor Lobby Interactions (4-Broth Buff Pool, 35° Auto Wardrobe, Rotating Pedestal, Notice Board, South Double Exit Doors)
   if (sceneMode === 'LOBBY' && gameStarted) {
     pedestalWepGroup.rotation.y += 1.4 * dt;
+    for (let i = 0; i < lobbyBathOranges.length; i++) {
+      lobbyBathOranges[i].g.position.y = 0.35 + Math.sin(time * 2.2 + i * 1.4) * 0.025;
+      lobbyBathOranges[i].g.rotation.y = time * 0.4 + i;
+    }
     const nearWard = Math.hypot(player.x - (-6.8), player.z - (-2.0)) < 2.8 || wardrobeOpen;
     const wTarget = nearWard ? 0.6109 : 0; // 35° eased auto-open
     wardrobeDoorL.rotation.y += (wTarget - wardrobeDoorL.rotation.y) * Math.min(1, dt * 7);
@@ -4677,21 +4800,15 @@ function animate(now) {
     if (player.z > 6.6 && Math.abs(player.x) < 1.8) { enterOutdoorAct1(); }
     if (ngCycle >= 6 && Math.hypot(player.x, player.z + 6.2) < 1.5) { enterSecretRealm(); }
 
-    const nearPool = Math.hypot(player.x, player.z + 1.6) < 3.4;
+    const nearPool = Math.hypot(player.x, player.z + 2.0) < 3.6;
     const nearPed = Math.hypot(player.x - 6.2, player.z + 2.0) < 2.6;
     const nearBoard = Math.hypot(player.x - 5.4, player.z + 6.2) < 2.4;
     const lpKey = nearPool ? 'pool' : (nearWard ? 'ward' : (nearPed ? 'ped' : (nearBoard ? 'board' : '')));
     if (hudCache.lpKey !== lpKey) {
       hudCache.lpKey = lpKey;
       if (lpKey === 'pool') {
-        lobbyPrompt.innerHTML = BROTHS.map((br, idx) => `<button class="lp-btn ${lobbyBuff === idx ? 'active' : 'alt'}" data-broth="${idx}">${br.name}·${br.desc}</button>`).join('');
-        lobbyPrompt.querySelectorAll('[data-broth]').forEach(el => el.onclick = () => {
-          lobbyBuff = Number(el.dataset.broth);
-          lobbyPoolMat.color.setHex(BROTHS[lobbyBuff].col);
-          player.hp = getMaxHp(); updateHeartsUI(); sfx.heal(); saveProgress();
-          triggerLeisureFrontCam(2.0);
-          hudCache.lpKey = '';
-        });
+        lobbyPrompt.innerHTML = `<button class="lp-btn" id="btnLpBroth">♨️ 泡汤换Buff</button>`;
+        document.getElementById('btnLpBroth').onclick = openBrothModal;
         lobbyPrompt.classList.add('show');
       } else if (lpKey === 'ward') {
         lobbyPrompt.innerHTML = `<button class="lp-btn" id="btnLpWard">👗 换装 &amp; 4款坐骑预览</button>`;
@@ -5445,7 +5562,7 @@ function animate(now) {
     let goldCnt = 0; for (const g of goldenOranges) if (g.got) goldCnt++;
     const act4Prog = `${goldCnt}/8`;
     const progTxt = currentAct === 1 ? act1Prog : (currentAct === 2 ? act2Prog : (currentAct === 3 ? act3Prog : (currentAct === 4 ? act4Prog : `${aliveCnt}只`)));
-    const badgeTxt = `第${currentAct}幕\n${progTxt}`;
+    const badgeTxt = `第${currentAct}幕 ${progTxt}`;
     if (hudCache.act !== badgeTxt) { hudCache.act = badgeTxt; actBadge.textContent = badgeTxt; }
 
     actCheckAcc += dt;
