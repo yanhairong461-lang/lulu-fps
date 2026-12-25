@@ -529,8 +529,17 @@
   .coop-row { display: flex; gap: 6px; justify-content: center; align-items: center; flex-wrap: wrap; }
   .coop-btn { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #FF8FB8; background: linear-gradient(180deg, #FF94B8, #FF5C93); color: #fff; font-size: 12px; font-weight: 900; cursor: pointer; }
   .coop-btn.alt { background: #FFFDF7; color: #8A4A18; border-color: #E5B976; }
-  .coop-input { width: 92px; text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 2px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #E5B976; background: #FFFDF7; color: #6B3E12; outline: none; }
-  .coop-status { font-size: 12px; font-weight: 800; color: #7A4B20; }
+  .coop-input { width: 92px; text-align: center; font-size: 15px; font-weight: 900; letter-spacing: 2px; padding: 6px 8px; border-radius: 10px; border: 1.5px solid #E5B976; background: #FFFDF7; color: #6B3E12; outline: none; user-select: text; -webkit-user-select: text; }
+  .coop-status { font-size: 12px; font-weight: 800; color: #7A4B20; line-height: 1.35; }
+  .coop-steps { display: none; justify-content: space-between; gap: 4px; margin: 2px 0; }
+  .coop-steps.show { display: flex; }
+  .coop-step { flex: 1; font-size: 10.5px; font-weight: 900; padding: 4px 5px; border-radius: 999px; background: #F5E6CE; color: #9C7853; border: 1.5px solid #E2C69E; transition: all 0.18s; }
+  .coop-step.active { background: #FFE28A; color: #8A4500; border-color: #F09822; }
+  .coop-step.done { background: #B8F2D6; color: #16653D; border-color: #3BB77E; }
+  .coop-step.err { background: #FFD6DC; color: #A61C34; border-color: #E85B73; }
+  .coop-room-badge { font-size: 16px; font-weight: 900; letter-spacing: 2px; color: #D94E1F; background: #FFFDF7; padding: 3px 10px; border-radius: 10px; border: 1.5px dashed #F0A35C; }
+  #inviteBanner { display: none; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: #FFF8EC; border: 2.5px solid #FF8FB8; box-shadow: 0 4px 0 #D96890, 0 8px 18px rgba(140,45,80,0.22); color: #8A3A58; font-size: 13px; font-weight: 900; }
+  #inviteBanner.show { display: flex; }
   #rescueRingWrap { position: fixed; top: 36%; left: 50%; transform: translate(-50%, -50%); display: none; flex-direction: column; align-items: center; gap: 4px; z-index: 35; pointer-events: none; }
   #rescueRingWrap.show { display: flex; }
   #rescueRingSvg { width: 68px; height: 68px; filter: drop-shadow(0 3px 8px rgba(255,92,147,0.45)); }
@@ -749,6 +758,10 @@
     <div class="title-sub">暖阳温泉大作战</div>
   </div>
   <div class="title-actions">
+    <div id="inviteBanner">
+      <span id="inviteBannerText">🎉 发现好友房间 ----</span>
+      <button class="coop-btn" id="btnInviteJoin" style="padding:5px 12px;">🚀 立即加入</button>
+    </div>
     <div id="coopDrawer">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span class="coop-title">🎀 双人开黑</span>
@@ -760,10 +773,20 @@
         <button class="coop-btn" id="btnCoopJoin">加入</button>
       </div>
       <div class="coop-row" id="coopRoomRow" style="display:none;">
-        <span class="coop-status" id="coopRoomCodeText">房间码: ----</span>
-        <button class="coop-btn alt" id="btnCoopCopy">复制</button>
+        <span class="coop-room-badge" id="coopRoomCodeText">----</span>
+        <button class="coop-btn" id="btnCoopCopyLink">📋 复制邀请链接</button>
+        <button class="coop-btn alt" id="btnCoopCopy">复制码</button>
+      </div>
+      <div class="coop-steps" id="coopSteps">
+        <span class="coop-step" id="coopStep1">① 连大厅</span>
+        <span class="coop-step" id="coopStep2">② 寻房主</span>
+        <span class="coop-step" id="coopStep3">③ 建通道</span>
       </div>
       <div class="coop-status" id="coopStatusText">输入 4 位房间码与好友并肩冒险</div>
+      <div class="coop-row" id="coopActionRow" style="display:none;">
+        <button class="coop-btn" id="btnCoopRetry" style="display:none;">🔄 重新连接</button>
+        <button class="coop-btn alt" id="btnCoopNewCode" style="display:none;">🎲 换新房间号</button>
+      </div>
     </div>
     <button class="title-btn-main" id="btnStart">🍊 开始冒险</button>
     <button class="title-btn-coop" id="coopPanel">🎀 双人开黑</button>
@@ -995,6 +1018,7 @@ function checkPwd() {
     try { localStorage.setItem('capylulu_pwd_ok', '1'); } catch {}
     pwdOverlay.classList.add('hidden');
     unlockAudio();
+    if (typeof checkPendingInvite === 'function') checkPendingInvite();
   } else {
     pwdErr.textContent = '口令不对哦，再试试～';
     pwdCard.classList.remove('pwd-shake'); void pwdCard.offsetWidth; pwdCard.classList.add('pwd-shake');
@@ -2563,7 +2587,20 @@ const coopCodeInput = document.getElementById('coopCodeInput');
 const coopRoomRow = document.getElementById('coopRoomRow');
 const coopRoomCodeText = document.getElementById('coopRoomCodeText');
 const btnCoopCopy = document.getElementById('btnCoopCopy');
+const btnCoopCopyLink = document.getElementById('btnCoopCopyLink');
 const coopStatusText = document.getElementById('coopStatusText');
+const coopSteps = document.getElementById('coopSteps');
+const coopStepEls = [
+  document.getElementById('coopStep1'),
+  document.getElementById('coopStep2'),
+  document.getElementById('coopStep3')
+];
+const coopActionRow = document.getElementById('coopActionRow');
+const btnCoopRetry = document.getElementById('btnCoopRetry');
+const btnCoopNewCode = document.getElementById('btnCoopNewCode');
+const inviteBanner = document.getElementById('inviteBanner');
+const inviteBannerText = document.getElementById('inviteBannerText');
+const btnInviteJoin = document.getElementById('btnInviteJoin');
 const coopHudBadge = document.getElementById('coopHudBadge');
 const rescueRingWrap = document.getElementById('rescueRingWrap');
 const rescueArc = document.getElementById('rescueArc');
@@ -2573,13 +2610,22 @@ const coopDrawer = document.getElementById('coopDrawer');
 const btnCloseCoop = document.getElementById('btnCloseCoop');
 coopPanel?.addEventListener('click', () => {
   coopDrawer?.classList.toggle('show');
-  if (window.__peerOffline || typeof Peer === 'undefined') {
-    coopStatusText.textContent = '联机组件加载中或当前处于离线状态（不影响单人游玩）';
+  if (window.__peerOffline) {
+    coopStatusText.textContent = '当前处于离线状态（不影响单人游玩）';
   }
 });
 btnCloseCoop?.addEventListener('click', () => coopDrawer?.classList.remove('show'));
+coopCodeInput?.addEventListener('input', () => {
+  const clean = coopCodeInput.value.replace(/\D/g, '').slice(0, 4);
+  if (coopCodeInput.value !== clean) coopCodeInput.value = clean;
+});
 
-const coop = { active: false, role: 'solo', peer: null, conn: null, code: '', syncAcc: 0, lastRx: 0, rescueAcc: 0, disconnectedAt: 0 };
+const coop = {
+  active: false, role: 'solo', peer: null, conn: null, code: '',
+  syncAcc: 0, shootSyncAt: 0, lastRx: 0, rescueAcc: 0, disconnectedAt: 0,
+  hbTimer: null, hbMissed: 0, reconnecting: false, reconnectTries: 0, reconnectTimer: null,
+  stage: 0, stageTimer: null, lastAction: null, lastJoinCode: '', hostingWaiting: false
+};
 const mate = { x: 0.8, y: 0, z: 4.8, tx: 0.8, ty: 0, tz: 4.8, yaw: 2.85, tyaw: 2.85, mr: 0, sq: 0, sqVel: 0, fl: 0, dr: 0, dn: 0, ly: false, sc: false, hp: 100, downed: false, rc: 0, stepIdx: 0, bank: 0 };
 const mateRoot = new THREE.Group();
 mateRoot.visible = false;
@@ -2626,36 +2672,284 @@ function refreshCoopModels() {
 }
 
 function sendCoop(obj) {
-  if (coop.conn && coop.conn.open) {
-    try { coop.conn.send(obj); } catch {}
+  if (!coop.conn || !coop.conn.open) return;
+  try {
+    const dc = coop.conn.dataChannel;
+    if (dc && typeof dc.bufferedAmount === 'number' && dc.bufferedAmount > 65536) return;
+    coop.conn.send(obj);
+  } catch {}
+}
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => copyTextFallback(text));
+  }
+  return Promise.resolve(copyTextFallback(text));
+}
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return !!ok;
+  } catch { return false; }
+}
+
+function clearCoopTimers() {
+  if (coop.stageTimer) { clearTimeout(coop.stageTimer); coop.stageTimer = null; }
+  if (coop.hbTimer) { clearInterval(coop.hbTimer); coop.hbTimer = null; }
+  if (coop.reconnectTimer) { clearTimeout(coop.reconnectTimer); coop.reconnectTimer = null; }
+}
+
+function showCoopActions(showRetry, showNewCode) {
+  if (btnCoopRetry) btnCoopRetry.style.display = showRetry ? 'inline-block' : 'none';
+  if (btnCoopNewCode) btnCoopNewCode.style.display = showNewCode ? 'inline-block' : 'none';
+  if (coopActionRow) coopActionRow.style.display = (showRetry || showNewCode) ? 'flex' : 'none';
+}
+
+function setCoopStage(stageIdx, msg, timeoutMs = 10000, onTimeout = null) {
+  coop.stage = stageIdx;
+  if (coop.stageTimer) { clearTimeout(coop.stageTimer); coop.stageTimer = null; }
+  if (coopSteps) coopSteps.classList.toggle('show', stageIdx > 0);
+  coopStepEls.forEach((el, idx) => {
+    if (!el) return;
+    el.classList.remove('active', 'done', 'err');
+    const stepNo = idx + 1;
+    if (stageIdx === 4) el.classList.add('done');
+    else if (stepNo < stageIdx) el.classList.add('done');
+    else if (stepNo === stageIdx) el.classList.add('active');
+  });
+  if (msg && coopStatusText) coopStatusText.textContent = msg;
+  showCoopActions(false, false);
+  if (timeoutMs > 0 && typeof onTimeout === 'function') {
+    coop.stageTimer = setTimeout(() => {
+      coop.stageTimer = null;
+      onTimeout();
+    }, timeoutMs);
   }
 }
 
-function fallbackToSingle(reason = '💔 队友已离开，已无缝切回单人模式继续冒险！') {
+function failCoopStage(stageIdx, msg, { showRetry = true, showNewCode = false } = {}) {
+  if (coop.stageTimer) { clearTimeout(coop.stageTimer); coop.stageTimer = null; }
+  if (coopSteps) coopSteps.classList.add('show');
+  coopStepEls.forEach((el, idx) => {
+    if (!el) return;
+    el.classList.remove('active', 'done', 'err');
+    const stepNo = idx + 1;
+    if (stepNo < stageIdx) el.classList.add('done');
+    else if (stepNo === stageIdx) el.classList.add('err');
+  });
+  if (coopStatusText) coopStatusText.textContent = msg;
+  showCoopActions(showRetry, showNewCode);
+}
+
+function closeFailedConn() {
+  if (coop.conn) {
+    try { coop.conn.close(); } catch {}
+    coop.conn = null;
+  }
+}
+
+function destroyCoopPeer() {
+  clearCoopTimers();
+  closeFailedConn();
+  if (coop.peer) {
+    try { coop.peer.destroy(); } catch {}
+    coop.peer = null;
+  }
+  coop.hostingWaiting = false;
+}
+
+function updateCoopBadgeNormal() {
   if (!coop.active) return;
-  coop.active = false; coop.role = 'solo';
+  coopHudBadge.textContent = coop.role === 'host' ? `🎀 联机中 #${coop.code} (1P 噜噜)` : `🎀 联机中 #${coop.code} (2P 噜妹)`;
+  coopHudBadge.classList.add('show');
+}
+
+function fallbackToSingle(reason = '💔 队友已离开，已无缝切回单人模式继续冒险！') {
+  const wasActive = coop.active;
+  coop.active = false; coop.role = 'solo'; coop.reconnecting = false; coop.reconnectTries = 0; coop.hbMissed = 0;
   coopHudBadge.classList.remove('show');
   rescueRingWrap.classList.remove('show');
   mateRoot.visible = false;
-  try { coop.conn?.close(); coop.peer?.destroy(); } catch {}
-  coop.conn = null; coop.peer = null;
-  showStoryBanner(reason);
+  destroyCoopPeer();
+  if (wasActive) showStoryBanner(reason);
 }
 
-function setupCoopConn(conn, role) {
-  coop.conn = conn; coop.role = role; coop.active = true; coop.lastRx = performance.now(); coop.disconnectedAt = 0;
+function startCoopHeartbeat() {
+  if (coop.hbTimer) clearInterval(coop.hbTimer);
+  coop.hbMissed = 0;
+  coop.hbTimer = setInterval(() => {
+    if (!coop.active) { clearInterval(coop.hbTimer); coop.hbTimer = null; return; }
+    const now = performance.now();
+    if (coop.conn && coop.conn.open) {
+      sendCoop({ t: 'ping', ts: Date.now() });
+    }
+    if (now - coop.lastRx >= 3000) {
+      coop.hbMissed++;
+      if (coop.hbMissed >= 3 && !coop.reconnecting) {
+        triggerCoopAutoReconnect();
+      } else if (coop.hbMissed >= 2 && !coop.reconnecting) {
+        coopHudBadge.textContent = '📡 网络波动中…';
+      }
+    }
+  }, 3000);
+}
+
+function triggerCoopAutoReconnect() {
+  if (!coop.active || coop.reconnecting) return;
+  coop.reconnecting = true;
+  coop.reconnectTries = 0;
+  const tryNext = () => {
+    if (!coop.active) { coop.reconnecting = false; return; }
+    coop.reconnectTries++;
+    if (coop.reconnectTries > 3) {
+      fallbackToSingle('💔 网络重连失败，已无缝切回单人模式继续冒险！');
+      return;
+    }
+    coopHudBadge.textContent = `📡 网络波动，正在自动重连 (${coop.reconnectTries}/3)…`;
+    coopHudBadge.classList.add('show');
+    try {
+      if (coop.peer && !coop.peer.destroyed) {
+        if (coop.peer.disconnected) coop.peer.reconnect();
+        if (coop.role === 'guest' && coop.code && !coop.peer.disconnected) {
+          closeFailedConn();
+          const c = coop.peer.connect(PEER_PREFIX + coop.code, { reliable: true });
+          bindDataConnEvents(c, 'guest', true);
+        }
+      } else if (coop.code) {
+        // Peer was destroyed (e.g. long WeChat background sleep): rebuild silently with same room code
+        if (coop.role === 'host') rebuildHostPeerSilent(coop.code);
+        else rebuildGuestPeerSilent(coop.code);
+      }
+    } catch {}
+    coop.reconnectTimer = setTimeout(() => {
+      if (coop.active && coop.reconnecting && (!coop.conn || !coop.conn.open || performance.now() - coop.lastRx > 4500)) {
+        tryNext();
+      }
+    }, 2800);
+  };
+  tryNext();
+}
+
+function rebuildHostPeerSilent(code) {
+  if (typeof Peer === 'undefined') return;
+  try { coop.peer?.destroy(); } catch {}
+  const p = new Peer(PEER_PREFIX + code, PEER_CFG);
+  coop.peer = p;
+  p.on('open', () => {
+    if (coop.hostingWaiting && coopStatusText) {
+      coopStatusText.textContent = `房间 ${code} 已自动续连！等待噜妹加入…`;
+    }
+  });
+  p.on('connection', (conn) => bindDataConnEvents(conn, 'host', coop.active));
+  p.on('disconnected', () => {
+    if (!p.destroyed && (coop.active || coop.hostingWaiting)) {
+      try { p.reconnect(); } catch {}
+    }
+  });
+}
+
+function rebuildGuestPeerSilent(code) {
+  if (typeof Peer === 'undefined') return;
+  try { coop.peer?.destroy(); } catch {}
+  const p = new Peer(PEER_CFG);
+  coop.peer = p;
+  p.on('open', () => {
+    const c = p.connect(PEER_PREFIX + code, { reliable: true });
+    bindDataConnEvents(c, 'guest', true);
+  });
+  p.on('disconnected', () => {
+    if (!p.destroyed && coop.active) {
+      try { p.reconnect(); } catch {}
+    }
+  });
+}
+
+function reviveCoopOnResume() {
+  if (!coop.active && !coop.hostingWaiting) return;
+  if (typeof Peer === 'undefined') return;
+  if (coop.peer && !coop.peer.destroyed) {
+    if (coop.peer.disconnected) {
+      if (coop.hostingWaiting && coopStatusText) {
+        coopStatusText.textContent = `已返回页面，正在续连房间 ${coop.code}…`;
+      } else if (coop.active) {
+        coopHudBadge.textContent = '📡 正在恢复联机连接…';
+      }
+      try { coop.peer.reconnect(); } catch {}
+    }
+    if (coop.active && (!coop.conn || !coop.conn.open)) {
+      triggerCoopAutoReconnect();
+    }
+  } else if (coop.code) {
+    if (coop.role === 'host' || coop.hostingWaiting) {
+      if (coop.hostingWaiting && coopStatusText) coopStatusText.textContent = `正在重建房间 ${coop.code}…`;
+      rebuildHostPeerSilent(coop.code);
+    } else if (coop.role === 'guest') {
+      triggerCoopAutoReconnect();
+    }
+  }
+}
+window.addEventListener('online', reviveCoopOnResume);
+
+function bindDataConnEvents(conn, role, isReconnect = false) {
+  if (!isReconnect) {
+    setCoopStage(3, '正在建立双人通道（穿透中）…', 10000, () => {
+      closeFailedConn();
+      failCoopStage(3, '穿透超时：当前移动网络可能限制 P2P，建议切换 Wi-Fi 或点重试', { showRetry: true });
+    });
+  }
+  const pc = conn.peerConnection;
+  if (pc && typeof pc.addEventListener === 'function') {
+    pc.addEventListener('iceconnectionstatechange', () => {
+      const st = pc.iceConnectionState;
+      if (st === 'failed' || st === 'disconnected') {
+        if (coop.active) triggerCoopAutoReconnect();
+        else if (coop.stage === 3) {
+          closeFailedConn();
+          failCoopStage(3, '当前移动网络限制 P2P，建议切换 Wi-Fi 或点重试', { showRetry: true });
+        }
+      }
+    });
+  }
+  conn.on('open', () => setupCoopConn(conn, role, isReconnect));
+  conn.on('error', () => {
+    if (coop.active) triggerCoopAutoReconnect();
+    else {
+      closeFailedConn();
+      failCoopStage(3, '双人通道建立失败，请点重试或切换 Wi-Fi', { showRetry: true });
+    }
+  });
+}
+
+function setupCoopConn(conn, role, isReconnect = false) {
+  if (coop.stageTimer) { clearTimeout(coop.stageTimer); coop.stageTimer = null; }
+  if (coop.reconnectTimer) { clearTimeout(coop.reconnectTimer); coop.reconnectTimer = null; }
+  coop.conn = conn; coop.role = role; coop.active = true; coop.hostingWaiting = false;
+  coop.lastRx = performance.now(); coop.disconnectedAt = 0;
+  coop.hbMissed = 0; coop.reconnecting = false; coop.reconnectTries = 0;
+  setCoopStage(4, '🎉 双人通道已连通！', 0);
   mateRoot.visible = true;
   mateRoot.remove(mateLabel);
   mateLabel = makeNameTag(role === 'host' ? '🎀 噜妹' : '🍊 噜噜', role === 'host' ? '#FFECF4' : '#FFF4D6', role === 'host' ? '#B53B6B' : '#7A4B20');
   mateRoot.add(mateLabel);
   matePinkRing.visible = role === 'host';
   refreshCoopModels();
-  coopHudBadge.textContent = role === 'host' ? '🎀 联机中 (1P 噜噜)' : '🎀 联机中 (2P 噜妹)';
-  coopHudBadge.classList.add('show');
+  updateCoopBadgeNormal();
+  startCoopHeartbeat();
 
   conn.on('data', (msg) => {
-    coop.lastRx = performance.now(); coop.disconnectedAt = 0;
+    coop.lastRx = performance.now(); coop.disconnectedAt = 0; coop.hbMissed = 0;
+    if (coop.reconnecting) {
+      coop.reconnecting = false; coop.reconnectTries = 0;
+      if (coop.reconnectTimer) { clearTimeout(coop.reconnectTimer); coop.reconnectTimer = null; }
+      updateCoopBadgeNormal();
+    }
     if (!msg || !msg.t) return;
+    if (msg.t === 'ping') { sendCoop({ t: 'pong', ts: msg.ts }); return; }
+    if (msg.t === 'pong') return;
     if (msg.t === 'sync' || msg.t === 'p2') {
       const p = msg.p;
       if (p) {
@@ -2701,7 +2995,6 @@ function setupCoopConn(conn, role) {
       updateHeartsUI(); sfx.heal();
       playBubbleVoice(coop.role === 'guest' ? 'lumei' : 'lulu', 'soft');
       showStoryBanner('💖 被队友扶起来啦！恢复 50% 血量！');
-      if (!isTouchDevice && gameStarted) { /* auto-follow cam, no pointer lock */ }
     } else if (msg.t === 'shoot') {
       const sb = bubblePool.find(x => !x.active);
       if (sb) {
@@ -2717,10 +3010,19 @@ function setupCoopConn(conn, role) {
     }
   });
 
-  conn.on('close', () => { if (!coop.disconnectedAt) coop.disconnectedAt = performance.now(); });
-  conn.on('error', () => { if (!coop.disconnectedAt) coop.disconnectedAt = performance.now(); });
+  conn.on('close', () => {
+    if (!coop.disconnectedAt) coop.disconnectedAt = performance.now();
+    if (coop.active) triggerCoopAutoReconnect();
+  });
+  conn.on('error', () => {
+    if (!coop.disconnectedAt) coop.disconnectedAt = performance.now();
+    if (coop.active) triggerCoopAutoReconnect();
+  });
 
-  unlockAudio(); gameStarted = true; gameState = 'playing'; document.body.classList.add('playing'); startOverlay.classList.add('hidden');
+  if (isReconnect && gameStarted) return;
+
+  unlockAudio(); gameStarted = true; gameState = 'playing'; document.body.classList.add('playing');
+  startOverlay.classList.add('hidden'); coopDrawer?.classList.remove('show'); inviteBanner?.classList.remove('show');
   if (role === 'host') {
     player.x = -1.6; player.z = 4.8;
     story.startTime = performance.now(); enterOutdoorAct1();
@@ -2732,15 +3034,20 @@ function setupCoopConn(conn, role) {
   }
 }
 
-const PEER_PREFIX = 'capylulu-onsen-v1-';
+const PEER_PREFIX = 'capylulu-onsen-v2-';
 const PEER_CFG = {
+  debug: 1,
   config: {
+    iceCandidatePoolSize: 4,
     iceServers: [
+      { urls: 'stun:stun.qq.com:3478' },
+      { urls: 'stun:stun.miwifi.com:3478' },
+      { urls: 'stun:stun.chat.bilibili.com:3478' },
       { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:global.stun.twilio.com:3478' },
       { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
       { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
-      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+      { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turns:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
     ]
   }
 };
@@ -2760,48 +3067,184 @@ function ensurePeerLoaded() {
   return _peerLoadPromise;
 }
 
-btnCoopHost?.addEventListener('click', async () => {
-  coopStatusText.textContent = '正在加载联机模块...';
+function genRoomCode() {
+  return String(1000 + Math.floor(Math.random() * 9000));
+}
+
+function buildInviteUrl(code) {
+  const base = (window.location.origin && window.location.origin !== 'null')
+    ? `${window.location.origin}${window.location.pathname}`
+    : 'https://lulu-fps.onrender.com/';
+  return `${base}?room=${code}`;
+}
+
+async function hostCoopRoom(customCode = null, retryOnClash = true) {
+  coop.lastAction = 'host';
+  destroyCoopPeer();
+  setCoopStage(1, '正在连接联机大厅…', 10000, () => {
+    destroyCoopPeer();
+    failCoopStage(1, '连接联机大厅超时，请检查网络或点重试', { showRetry: true });
+  });
   const ok = await ensurePeerLoaded();
-  if (!ok || typeof Peer === 'undefined') { coopStatusText.textContent = '联机模块加载失败，请稍后重试或单人游玩'; return; }
-  const code = String(1000 + Math.floor(Math.random() * 9000));
+  if (!ok || typeof Peer === 'undefined') {
+    failCoopStage(1, '联机模块加载失败，请稍后重试或单人游玩', { showRetry: true });
+    return;
+  }
+  const code = customCode || genRoomCode();
   coop.code = code;
+  coop.role = 'host';
+  coop.hostingWaiting = true;
   coopRoomRow.style.display = 'flex';
-  coopRoomCodeText.textContent = `房间码: ${code}`;
-  coopStatusText.textContent = '正在创建房间...';
+  coopRoomCodeText.textContent = code;
   const p = new Peer(PEER_PREFIX + code, PEER_CFG);
   coop.peer = p;
-  p.on('open', () => { coopStatusText.textContent = `房间已就绪！等待噜妹输入 ${code} 加入...`; });
-  p.on('connection', (conn) => {
-    coopStatusText.textContent = '🎀 噜妹已加入！正在进入温泉庭院...';
-    conn.on('open', () => setupCoopConn(conn, 'host'));
+
+  p.on('open', () => {
+    setCoopStage(2, `房间 ${code} 已就绪！复制链接发微信，等待噜妹加入…`, 0);
   });
-  p.on('error', (err) => { coopStatusText.textContent = '创建失败：' + (err.type || err.message); });
+  p.on('connection', (conn) => {
+    coop.conn = conn;
+    bindDataConnEvents(conn, 'host', false);
+  });
+  p.on('disconnected', () => {
+    if (!p.destroyed && (coop.hostingWaiting || coop.active)) {
+      if (coop.hostingWaiting && coopStatusText) coopStatusText.textContent = '大厅连接短暂断开，正在自动续连…';
+      try { p.reconnect(); } catch {}
+    }
+  });
+  p.on('error', (err) => {
+    const t = err && err.type ? err.type : '';
+    if (t === 'unavailable-id') {
+      if (retryOnClash) {
+        hostCoopRoom(genRoomCode(), false);
+        return;
+      }
+      destroyCoopPeer();
+      failCoopStage(1, `房间号 ${code} 尚未释放，请一键换新房间号`, { showRetry: false, showNewCode: true });
+    } else if (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed') {
+      if (coop.active) triggerCoopAutoReconnect();
+      else {
+        destroyCoopPeer();
+        failCoopStage(1, '无法连接联机大厅，请检查网络后点重试', { showRetry: true });
+      }
+    } else {
+      if (coop.active) triggerCoopAutoReconnect();
+      else failCoopStage(coop.stage || 1, `联机异常 (${t || '未知'})，请点重试`, { showRetry: true, showNewCode: true });
+    }
+  });
+}
+
+async function joinCoopRoom(rawCode) {
+  const code = String(rawCode || '').replace(/\D/g, '').slice(0, 4);
+  if (coopCodeInput) coopCodeInput.value = code;
+  if (!/^\d{4}$/.test(code)) {
+    coopStatusText.textContent = '请输入 4 位纯数字房间码！';
+    return;
+  }
+  coop.lastAction = 'join';
+  coop.lastJoinCode = code;
+  coop.code = code;
+  coop.role = 'guest';
+  destroyCoopPeer();
+  setCoopStage(1, '正在连接联机大厅…', 10000, () => {
+    destroyCoopPeer();
+    failCoopStage(1, '连接联机大厅超时，请检查网络或点重试', { showRetry: true });
+  });
+  const ok = await ensurePeerLoaded();
+  if (!ok || typeof Peer === 'undefined') {
+    failCoopStage(1, '联机模块加载失败，请稍后重试或单人游玩', { showRetry: true });
+    return;
+  }
+  const p = new Peer(PEER_CFG);
+  coop.peer = p;
+
+  p.on('open', () => {
+    setCoopStage(2, `正在寻找房主 [${code}]…`, 10000, () => {
+      closeFailedConn();
+      failCoopStage(2, `找不到房主 [${code}]：房主可能已离开或切后台`, { showRetry: true });
+    });
+    const conn = p.connect(PEER_PREFIX + code, { reliable: true });
+    coop.conn = conn;
+    // As soon as PeerJS starts ICE negotiation, advance visual indicator to Stage 3
+    setTimeout(() => {
+      if (coop.conn === conn && !conn.open && coop.stage === 2) {
+        bindDataConnEvents(conn, 'guest', false);
+      }
+    }, 350);
+    conn.on('open', () => {
+      if (!coop.active) setupCoopConn(conn, 'guest', false);
+    });
+    conn.on('error', () => {
+      closeFailedConn();
+      failCoopStage(2, `连接房主 [${code}] 失败，请核对房间码或点重试`, { showRetry: true });
+    });
+  });
+  p.on('disconnected', () => {
+    if (!p.destroyed && coop.active) {
+      try { p.reconnect(); } catch {}
+    }
+  });
+  p.on('error', (err) => {
+    const t = err && err.type ? err.type : '';
+    if (t === 'peer-unavailable') {
+      closeFailedConn();
+      failCoopStage(2, `房主 [${code}] 未在线（可能已离开或切后台）`, { showRetry: true });
+    } else if (coop.active) {
+      triggerCoopAutoReconnect();
+    } else {
+      closeFailedConn();
+      failCoopStage(coop.stage || 1, `连接失败 (${t || '网络波动'})，建议切换 Wi-Fi 或点重试`, { showRetry: true });
+    }
+  });
+}
+
+btnCoopHost?.addEventListener('click', () => hostCoopRoom());
+btnCoopJoin?.addEventListener('click', () => joinCoopRoom(coopCodeInput.value));
+btnCoopRetry?.addEventListener('click', () => {
+  if (coop.lastAction === 'join' && coop.lastJoinCode) joinCoopRoom(coop.lastJoinCode);
+  else hostCoopRoom(coop.code || null, true);
+});
+btnCoopNewCode?.addEventListener('click', () => hostCoopRoom(genRoomCode(), true));
+
+btnCoopCopyLink?.addEventListener('click', () => {
+  if (!coop.code) return;
+  const link = buildInviteUrl(coop.code);
+  copyTextSafe(link).then((ok) => {
+    coopStatusText.textContent = ok
+      ? `✅ 已复制邀请链接！发给微信好友点开即进房 ${coop.code}`
+      : `请复制链接：${link}`;
+  });
 });
 
 btnCoopCopy?.addEventListener('click', () => {
   if (!coop.code) return;
-  navigator.clipboard?.writeText(coop.code).then(() => {
-    coopStatusText.textContent = `已复制房间码 ${coop.code}！发给好友即可开黑`;
-  }).catch(() => { coopStatusText.textContent = `房间码：${coop.code}`; });
+  copyTextSafe(coop.code).then((ok) => {
+    coopStatusText.textContent = ok ? `已复制房间码 ${coop.code}！` : `房间码：${coop.code}`;
+  });
 });
 
-btnCoopJoin?.addEventListener('click', async () => {
-  const code = coopCodeInput.value.trim();
-  if (!/^\d{4}$/.test(code)) { coopStatusText.textContent = '请输入 4 位数字房间码！'; return; }
-  coopStatusText.textContent = '正在加载联机模块...';
-  const ok = await ensurePeerLoaded();
-  if (!ok || typeof Peer === 'undefined') { coopStatusText.textContent = '联机模块加载失败，请稍后重试或单人游玩'; return; }
-  coopStatusText.textContent = `正在连接房间 ${code}...`;
-  const p = new Peer(PEER_CFG);
-  coop.peer = p;
-  p.on('open', () => {
-    const conn = p.connect(PEER_PREFIX + code, { reliable: true });
-    conn.on('open', () => setupCoopConn(conn, 'guest'));
-    conn.on('error', () => { coopStatusText.textContent = '连接房间失败，请核对 4 位房间码！'; });
-  });
-  p.on('error', () => { coopStatusText.textContent = '无法连接 PeerJS 信令服务器'; });
+// Parse ?room=xxxx invite link for 1-click auto-join after password unlock
+const INVITE_ROOM_CODE = (() => {
+  try {
+    const raw = new URLSearchParams(window.location.search).get('room') || '';
+    const digits = raw.replace(/\D/g, '').slice(0, 4);
+    return /^\d{4}$/.test(digits) ? digits : '';
+  } catch { return ''; }
+})();
+
+function checkPendingInvite() {
+  if (!INVITE_ROOM_CODE || !pwdUnlocked || gameStarted) return;
+  if (coopCodeInput) coopCodeInput.value = INVITE_ROOM_CODE;
+  if (inviteBannerText) inviteBannerText.textContent = `🎉 发现好友房间 ${INVITE_ROOM_CODE}`;
+  inviteBanner?.classList.add('show');
+}
+btnInviteJoin?.addEventListener('click', () => {
+  if (!INVITE_ROOM_CODE) return;
+  inviteBanner?.classList.remove('show');
+  coopDrawer?.classList.add('show');
+  joinCoopRoom(INVITE_ROOM_CODE);
 });
+checkPendingInvite();
 
 // ==================== Player Physics, Camera & Gameplay ====================
 // Standard Over-the-Shoulder TPS Camera (Fortnite / PUBG Mobile style)
@@ -4572,6 +5015,7 @@ document.addEventListener('visibilitychange', () => {
     }
     lastT = performance.now(); lastRenderT = 0;
     startLoop();
+    reviveCoopOnResume();
   }
 });
 
@@ -4778,7 +5222,13 @@ function tryShoot() {
     b.vx = _v3.x * spd; b.vy = _v3.y * spd + (curWeapon === 5 ? 4.2 : 0); b.vz = _v3.z * spd;
     b.mesh.geometry = wepGeos[curWeapon] || wepGeos[0]; b.mesh.material = wepMats[curWeapon] || wepMats[0];
     b.mesh.position.set(mx, my, mz); b.mesh.visible = true;
-    if (coop.active && spawned === 0) sendCoop({ t: 'shoot', x: +mx.toFixed(2), y: +my.toFixed(2), z: +mz.toFixed(2), vx: +b.vx.toFixed(2), vy: +b.vy.toFixed(2), vz: +b.vz.toFixed(2), w: curWeapon });
+    if (coop.active && spawned === 0) {
+      const nowShoot = performance.now();
+      if (nowShoot - coop.shootSyncAt >= 50) {
+        coop.shootSyncAt = nowShoot;
+        sendCoop({ t: 'shoot', x: +mx.toFixed(2), y: +my.toFixed(2), z: +mz.toFixed(2), vx: +b.vx.toFixed(2), vy: +b.vy.toFixed(2), vz: +b.vz.toFixed(2), w: curWeapon });
+      }
+    }
     spawned++;
   }
   story.shotsFired++; sfx.pop();
@@ -5166,15 +5616,15 @@ function animate(now) {
   const sxzS = (1 + sq * 0.875 - idleBreath) * sizeMul;
   playerRoot.scale.set(sxzS, syS, sxzS);
 
-  // Co-op 20Hz Sync, Smooth Lerp Mate Animation, Pink Heart Rescue & 6s Disconnect Fallback
+  // Co-op 20Hz Sync, Smooth Exponential Lerp Mate Animation, Pink Heart Rescue & Heartbeat Reconnect
   if (coop.active) {
-    if ((coop.disconnectedAt && performance.now() - coop.disconnectedAt > 6000) || performance.now() - coop.lastRx > 6000) {
-      fallbackToSingle();
-    } else {
-      const lp = Math.min(1, dt * 14);
-      mate.x += (mate.tx - mate.x) * lp; mate.y += (mate.ty - mate.y) * lp; mate.z += (mate.tz - mate.z) * lp;
-      let md = mate.tyaw - mate.yaw; while (md > Math.PI) md -= Math.PI * 2; while (md < -Math.PI) md += Math.PI * 2;
-      mate.yaw += md * lp;
+    if (!coop.reconnecting && coop.disconnectedAt && performance.now() - coop.disconnectedAt > 2500) {
+      triggerCoopAutoReconnect();
+    }
+    const lp = 1 - Math.exp(-14 * dt);
+    mate.x += (mate.tx - mate.x) * lp; mate.y += (mate.ty - mate.y) * lp; mate.z += (mate.tz - mate.z) * lp;
+    let md = mate.tyaw - mate.yaw; while (md > Math.PI) md -= Math.PI * 2; while (md < -Math.PI) md += Math.PI * 2;
+    mate.yaw += md * lp;
       updateAnimRig(mateRig, mate.y > floorAt(mate.x, mate.z) + 0.15 ? 'jump' : (mate.mr > 0.15 ? 'run' : 'idle'), dt);
       const mPrevStep = Math.floor(mate.rc / Math.PI);
       mate.rc += dt * (2.6 + mate.mr * 13.5);
@@ -5232,7 +5682,6 @@ function animate(now) {
           sendCoop({ t: 'p2', p: pData });
         }
       }
-    }
   }
 
   // Single Authoritative Camera Controller: Title Orbit -> updateTPSCamera(dt)
